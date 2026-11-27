@@ -56,9 +56,8 @@ public class CommandLineArguments
 		IList<Command> commands,
 		string[] arguments,
 		InferCommand inferCommand)
-		: this(commands, arguments)
 	{
-		commandLineInstance.InferCommand = inferCommand;
+		commandLineInstance = new(commands, arguments, inferCommand);
 	}
 
 	/// <summary>
@@ -74,7 +73,7 @@ public class CommandLineArguments
 		string[] arguments,
 		InferCommand inferCommand)
 	{
-		commandLineInstance.InferCommand = inferCommand;
+		commandLineInstance = new(commands, arguments, inferCommand);
 	}
 
 	/// <summary>
