@@ -25,6 +25,10 @@ dotnet build CommandLineCommands.slnx --configuration Release
 
 This also generates a NuGet package under `CommandLineCommands/bin/Release/`.
 
+## Test style
+
+Use separate assignments and explicit conditionals when a combined expression or callback is hard to read. Group setup, actions, and assertions with blank lines. Put the arguments of longer assertions on separate lines. Use XML remarks to explain a test's purpose and approach when it needs context. Add a short comment where a callback or setup choice has a purpose that is hard to infer from the code. Address clear analyzer warnings in the code touched by the change.
+
 ## Preparing a release
 
 Update the library project file, then commit and push the changes to `main`. For

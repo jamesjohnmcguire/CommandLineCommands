@@ -392,6 +392,18 @@ public class CommandLineInstance
 		{
 			inferredCommand =
 				inferCommand(argument, commands.Commands);
+
+			if (inferredCommand != null)
+			{
+				Command definition = GetCommandTemplate(inferredCommand.Name);
+				bool usesDefinition =
+					ReferenceEquals(inferredCommand, definition);
+
+				if (usesDefinition == true)
+				{
+					inferredCommand = GetCommand(inferredCommand.Name);
+				}
+			}
 		}
 
 		return inferredCommand;
@@ -458,15 +470,22 @@ public class CommandLineInstance
 
 				if (option != null)
 				{
-					this.command.Options.Add(option);
+					CommandOption parsedOption = new(
+						option.ShortName,
+						option.LongName,
+						option.RequiresParameter);
 
-					if (option.RequiresParameter == true)
+					parsedOption.ArgumentIndex = option.ArgumentIndex;
+					parsedOption.Parameter = option.Parameter;
+
+					if (parsedOption.RequiresParameter == true)
 					{
 						// The next argument is taken.
 						index++;
-						option.Parameter = arguments[index];
+						parsedOption.Parameter = arguments[index];
 					}
 
+					this.command.Options.Add(parsedOption);
 					validArgument = true;
 				}
 			}

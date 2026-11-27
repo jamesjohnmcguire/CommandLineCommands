@@ -166,6 +166,7 @@ internal sealed class CommandLineParsingTests
 		Command definition = new("export", [], 1, "Export a file");
 		definition.Parameters.Add("source");
 		CommandsSet commands = new([definition]);
+
 		// Reuse one definition to expose state shared between parses.
 		InferCommand infer = (_, _) => definition;
 
