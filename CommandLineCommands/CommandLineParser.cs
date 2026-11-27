@@ -36,14 +36,25 @@ internal sealed class CommandLineParser
 	/// <param name="commands">The registered command definitions.</param>
 	/// <param name="arguments">The command-line arguments.</param>
 	/// <param name="inferCommand">The optional command inference callback.</param>
-	/// <returns>The parsed command, validity, and error message.</returns>
-	internal static (Command Command, bool IsValid, string ErrorMessage) Parse(
+	/// <returns>The outcome of parsing the invocation.</returns>
+	internal static CommandParseResult Parse(
 		CommandsSet commands, string[] arguments, InferCommand inferCommand)
 	{
 		CommandLineParser parser = new(commands, arguments, inferCommand);
 		bool isValid = parser.ProcessArguments();
 
-		return (parser.command, isValid, parser.errorMessage);
+		CommandParseResult result;
+		if (isValid == true)
+		{
+			result = CommandParseResult.Success(parser.command);
+		}
+		else
+		{
+			result = CommandParseResult.Failure(
+				parser.command, parser.errorMessage);
+		}
+
+		return result;
 	}
 
 	private static CommandOption GetCommandOption(

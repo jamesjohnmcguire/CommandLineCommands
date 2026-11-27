@@ -23,12 +23,10 @@ public delegate Command InferCommand(string argument, IList<Command> commands);
 /// </summary>
 public class CommandLineInstance
 {
-	private Command command;
 	private CommandsSet commands;
-	private string errorMessage;
 	private InferCommand inferCommand;
+	private CommandParseResult parseResult;
 	private bool useLog;
-	private bool validArguments;
 
 	/// <summary>
 	/// Initializes a new instance of the
@@ -98,7 +96,7 @@ public class CommandLineInstance
 	/// <value>The active command.</value>
 	public Command Command
 	{
-		get { return command; }
+		get { return parseResult.Command; }
 	}
 
 	/// <summary>
@@ -107,7 +105,7 @@ public class CommandLineInstance
 	/// <value>The error message, if any.</value>
 	public string ErrorMessage
 	{
-		get { return errorMessage; }
+		get { return parseResult.ErrorMessage; }
 	}
 
 	/// <summary>
@@ -146,7 +144,7 @@ public class CommandLineInstance
 	/// or not.</value>
 	public bool ValidArguments
 	{
-		get { return validArguments; }
+		get { return parseResult.IsValid; }
 	}
 
 	/// <summary>
@@ -162,7 +160,6 @@ public class CommandLineInstance
 	{
 		this.commands = commands;
 
-		(command, validArguments, errorMessage) =
-			CommandLineParser.Parse(commands, arguments, inferCommand);
+		parseResult = CommandLineParser.Parse(commands, arguments, inferCommand);
 	}
 }
