@@ -19,8 +19,6 @@ internal sealed class CommandLineParser
 	private readonly string[] arguments;
 	private readonly CommandsSet commands;
 	private readonly InferCommand inferCommand;
-	private Command command;
-	private string errorMessage;
 
 	private CommandLineParser(
 		CommandsSet commands, string[] arguments, InferCommand inferCommand)
@@ -41,20 +39,7 @@ internal sealed class CommandLineParser
 		CommandsSet commands, string[] arguments, InferCommand inferCommand)
 	{
 		CommandLineParser parser = new(commands, arguments, inferCommand);
-		bool isValid = parser.ProcessArguments();
-
-		CommandParseResult result;
-		if (isValid == true)
-		{
-			result = CommandParseResult.Success(parser.command);
-		}
-		else
-		{
-			result = CommandParseResult.Failure(
-				parser.command, parser.errorMessage);
-		}
-
-		return result;
+		return parser.ProcessArguments();
 	}
 
 	private static CommandOption GetCommandOption(
@@ -304,33 +289,16 @@ internal sealed class CommandLineParser
 		return inferredCommand;
 	}
 
-	private bool PostArgumentsCheck(
-		bool argumentsFailed, int paramaterCount, Command command)
-	{
-		bool validArguments = false;
-
-		if (argumentsFailed == false)
-		{
-			if (paramaterCount >= command.ParameterCount)
-			{
-				validArguments = true;
-			}
-			else
-			{
-				errorMessage = "Incorrect amount of parameters.";
-			}
-		}
-
-		return validArguments;
-	}
-
 	private bool ProcessArgument(
 		string argument,
+		Command command,
 		Command commandTemplate,
 		ref int index,
-		ref int paramaterCount)
+		ref int parameterCount,
+		out string errorMessage)
 	{
 		bool validArgument = false;
+		errorMessage = null;
 
 		bool isOption = IsOption(argument);
 
@@ -372,7 +340,7 @@ internal sealed class CommandLineParser
 						parsedOption.Parameter = arguments[index];
 					}
 
-					this.command.Options.Add(parsedOption);
+					command.Options.Add(parsedOption);
 					validArgument = true;
 				}
 			}
@@ -380,61 +348,77 @@ internal sealed class CommandLineParser
 		else
 		{
 			// Assuming remaining arguments as parameters.
-			this.command.Parameters.Add(argument);
-			paramaterCount++;
+			command.Parameters.Add(argument);
+			parameterCount++;
 			validArgument = true;
 		}
 
 		return validArgument;
 	}
 
-	private bool ProcessArguments()
+	private CommandParseResult ProcessArguments()
 	{
-		bool validArguments = false;
-		int paramaterCount = 0;
+		CommandParseResult result;
 
 		if (arguments == null || arguments.Length < 1)
 		{
-			errorMessage = "There are no arguments given.";
+			result = CommandParseResult.Failure(
+				null, "There are no arguments given.");
 		}
 		else
 		{
 			Command command = GetCommand(arguments);
-
 			if (command == null)
 			{
-				errorMessage = "Unknown command.";
+				result = CommandParseResult.Failure(null, "Unknown command.");
 			}
 			else
 			{
-				this.command = command;
-
-				bool failed = false;
-				Command commandTemplate = GetCommandTemplate(command.Name);
-
-				// Already processed first argument
-				for (int index = 1; index < arguments.Length; index++)
-				{
-					string argument = arguments[index];
-
-					bool validArgument = ProcessArgument(
-						argument,
-						commandTemplate,
-						ref index,
-						ref paramaterCount);
-
-					if (validArgument == false)
-					{
-						failed = true;
-						break;
-					}
-				}
-
-				validArguments =
-					PostArgumentsCheck(failed, paramaterCount, command);
+				result = ProcessCommandArguments(command);
 			}
 		}
 
-		return validArguments;
+		return result;
+	}
+
+	private CommandParseResult ProcessCommandArguments(Command command)
+	{
+		CommandParseResult result = null;
+		int parameterCount = 0;
+		Command commandTemplate = GetCommandTemplate(command.Name);
+
+		// The first token has already been used for command selection.
+		for (int index = 1; index < arguments.Length; index++)
+		{
+			string argument = arguments[index];
+			bool validArgument = ProcessArgument(
+				argument,
+				command,
+				commandTemplate,
+				ref index,
+				ref parameterCount,
+				out string errorMessage);
+
+			if (validArgument == false)
+			{
+				result = CommandParseResult.Failure(command, errorMessage);
+				break;
+			}
+		}
+
+		if (result == null)
+		{
+			if (parameterCount < command.ParameterCount)
+			{
+				result = CommandParseResult.Failure(
+					command, "Incorrect amount of parameters.");
+			}
+			else
+			{
+				result = CommandParseResult.Success(command);
+			}
+		}
+
+		return result;
 	}
 }
