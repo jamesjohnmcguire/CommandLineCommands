@@ -30,8 +30,19 @@ internal sealed class CommandLineArgumentsTests
 		Command import = new("import", [], 1, "Import a file");
 		IList<Command> commands = [import];
 		string[] arguments = ["sample.eml", "output"];
+
+		// Use a filename so parsing must rely on the supplied callback.
 		InferCommand infer = (argument, _) =>
-			argument == "sample.eml" ? import : null;
+		{
+			Command inferredCommand = null;
+
+			if (argument == "sample.eml")
+			{
+				inferredCommand = import;
+			}
+
+			return inferredCommand;
+		};
 
 #pragma warning disable CS0618 // Exercise the supported legacy API.
 		CommandLineArguments parsed;
