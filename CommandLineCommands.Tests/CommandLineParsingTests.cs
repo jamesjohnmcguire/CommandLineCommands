@@ -30,6 +30,7 @@ internal sealed class CommandLineParsingTests
 		string parameter = option.Parameter;
 
 		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(parsed.ErrorMessage, Is.Null);
 		Assert.That(parsed.Command.Name, Is.EqualTo("export"));
 		Assert.That(parsed.Command.Parameters, Does.Contain("archive.pst"));
 		Assert.That(parameter, Is.EqualTo("30"));
@@ -90,12 +91,44 @@ internal sealed class CommandLineParsingTests
 	}
 
 	/// <summary>
+	/// Verifies an unknown option leaves earlier parsed values available.
+	/// </summary>
+	/// <remarks>
+	/// The trailing filename detects a parser that continues consuming
+	/// arguments after encountering the first error.
+	/// </remarks>
+	[Test]
+	public void ConstructorPreservesCommandOnUnknownOption()
+	{
+		CommandOption timeout = new("t", "timeout", true);
+		Command definition = new("export", [timeout], 1, "Export a file");
+		string[] arguments =
+			["export", "--timeout", "30", "first.pst", "--unknown", "last.pst"];
+		string[] expectedParameters = ["first.pst"];
+
+		CommandLineInstance parsed = new([definition], arguments);
+
+		Assert.That(parsed.ValidArguments, Is.False);
+		Assert.That(
+			parsed.ErrorMessage,
+			Is.EqualTo("Unknown option:--unknown."));
+		Assert.That(parsed.Command, Is.Not.Null);
+		Assert.That(parsed.Command.Name, Is.EqualTo("export"));
+		Assert.That(
+			parsed.Command.Parameters,
+			Is.EqualTo(expectedParameters));
+
+		CommandOption option = parsed.Command.GetOption("t", "timeout");
+		Assert.That(option, Is.Not.Null);
+		Assert.That(option.Parameter, Is.EqualTo("30"));
+	}
+
+	/// <summary>
 	/// Verifies parser failures are available immediately after construction.
 	/// </summary>
 	/// <param name="command">The command token.</param>
 	/// <param name="extra">An optional second token.</param>
 	/// <param name="expectedError">The built-in parser error.</param>
-	[TestCase("missing", null, "Unknown command.")]
 	[TestCase("export", null, "Incorrect amount of parameters.")]
 	[TestCase("export", "--unknown", "Unknown option:--unknown.")]
 	[TestCase("export", "--timeout", "Unknown option:--timeout.")]
@@ -115,6 +148,20 @@ internal sealed class CommandLineParsingTests
 
 		Assert.That(parsed.ValidArguments, Is.False);
 		Assert.That(parsed.ErrorMessage, Is.EqualTo(expectedError));
+	}
+
+	/// <summary>
+	/// Verifies a failed command lookup leaves the active command unset.
+	/// </summary>
+	[Test]
+	public void ConstructorReportsUnknownCommand()
+	{
+		Command definition = new("export");
+		CommandLineInstance parsed = new([definition], ["missing"]);
+
+		Assert.That(parsed.ValidArguments, Is.False);
+		Assert.That(parsed.ErrorMessage, Is.EqualTo("Unknown command."));
+		Assert.That(parsed.Command, Is.Null);
 	}
 
 	/// <summary>
