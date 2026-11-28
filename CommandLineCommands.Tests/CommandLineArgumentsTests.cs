@@ -55,6 +55,6 @@ internal sealed class CommandLineArgumentsTests
 		Assert.That(receivedArgument, Is.EqualTo("sample.eml"));
 		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
 		Assert.That(parsed.Command.Name, Is.EqualTo("import"));
-		Assert.That(parsed.Command.Parameters, Does.Contain("output"));
+		Assert.That(parsed.Command.Parameters, Is.EqualTo(arguments));
 	}
 }

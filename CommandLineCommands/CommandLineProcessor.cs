@@ -211,6 +211,7 @@ internal sealed class CommandLineProcessor
 			Command command;
 			Command definition;
 			bool isHelp = IsHelpCommand(arguments);
+			int firstArgumentIndex = 1;
 
 			if (isHelp == true)
 			{
@@ -227,6 +228,7 @@ internal sealed class CommandLineProcessor
 					if (command != null)
 					{
 						definition = GetCommandTemplate(command.Name);
+						firstArgumentIndex = 0;
 					}
 				}
 
@@ -242,7 +244,8 @@ internal sealed class CommandLineProcessor
 			}
 			else
 			{
-				result = ProcessCommandArguments(command, definition);
+				result = ProcessCommandArguments(
+					command, definition, firstArgumentIndex);
 
 				if (result.IsValid == true && command.Name != "help")
 				{
@@ -262,13 +265,12 @@ internal sealed class CommandLineProcessor
 	}
 
 	private CommandLineResult ProcessCommandArguments(
-		Command command, Command definition)
+		Command command, Command definition, int firstArgumentIndex)
 	{
 		CommandLineResult result = null;
 		int parameterCount = 0;
 
-		// The first token has already been used for command selection.
-		for (int index = 1; index < arguments.Length; index++)
+		for (int index = firstArgumentIndex; index < arguments.Length; index++)
 		{
 			string argument = arguments[index];
 			bool isOption = IsOption(argument);

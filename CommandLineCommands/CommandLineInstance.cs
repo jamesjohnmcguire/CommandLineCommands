@@ -13,7 +13,8 @@ using System.Collections.Generic;
 /// <summary>
 /// Infers a command when the first argument has no registered command name.
 /// </summary>
-/// <param name="argument">The first argument to check upon.</param>
+/// <param name="argument">The first argument, which remains part of the
+/// input to the inferred command.</param>
 /// <param name="commands">The list of allowed commands.</param>
 /// <returns>The inferred command, if any.</returns>
 public delegate Command InferCommand(string argument, IList<Command> commands);

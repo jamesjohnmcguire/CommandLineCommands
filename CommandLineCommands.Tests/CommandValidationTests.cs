@@ -17,7 +17,7 @@ internal sealed class CommandValidationTests
 	/// <summary>
 	/// Verifies the validator receives the parsed options and parameters.
 	/// </summary>
-	/// <param name="useInference">Whether to resolve the command by alias.</param>
+	/// <param name="useInference">Whether to infer the command.</param>
 	[TestCase(false)]
 	[TestCase(true)]
 	public void ConstructorAcceptsValidatedCommand(bool useInference)
@@ -33,17 +33,13 @@ internal sealed class CommandValidationTests
 			return null;
 		};
 
-		string commandName = "export";
+		string[] arguments = ["export", "--timeout", "30", "archive.pst"];
 		InferCommand infer = null;
 		if (useInference == true)
 		{
-			commandName = "alias";
-
-			// Resolve an alias that has no registered definition of its own.
+			arguments = ["archive.pst", "--timeout", "30"];
 			infer = (_, _) => definition;
 		}
-
-		string[] arguments = [commandName, "--timeout", "30", "archive.pst"];
 
 		CommandLineInstance parsed = new([definition], arguments, infer);
 

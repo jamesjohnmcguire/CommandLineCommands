@@ -58,10 +58,11 @@ internal sealed class CommandLineParsingTests
 		Command definition = new("export", [timeout], 1, "Export a file");
 		Command suppliedCommand = new("export", [], ["inferred.pst"]);
 
-		// Supply an invocation with a value derived from the alias.
+		// Supply an invocation with a prefilled positional value.
 		InferCommand infer = (_, _) => suppliedCommand;
-		string[] arguments = ["alias", "--timeout", "30", "explicit.pst"];
-		string[] expectedParameters = ["inferred.pst", "explicit.pst"];
+		string[] arguments = ["source.pst", "--timeout", "30", "explicit.pst"];
+		string[] expectedParameters =
+			["inferred.pst", "source.pst", "explicit.pst"];
 
 		CommandLineInstance parsed = new([definition], arguments, infer);
 
@@ -124,32 +125,27 @@ internal sealed class CommandLineParsingTests
 	}
 
 	/// <summary>
-	/// Verifies the constructor invokes inference before exposing its result.
+	/// Verifies the source that triggers inference reaches the selected command.
 	/// </summary>
 	[Test]
 	public void ConstructorExposesInferredCommand()
 	{
-		Command definition = new("export", [], 1, "Export a file");
+		Command migrate = new("eml-to-pst", [], 2, "Migrate mail");
+		int inferenceCalls = 0;
+		string[] arguments = ["sample.eml", "output.pst"];
 
-		// Use an alias that ordinary command lookup cannot resolve.
-		InferCommand infer = (token, _) =>
+		InferCommand infer = (_, _) =>
 		{
-			Command inferredCommand = null;
-
-			if (token == "alias")
-			{
-				inferredCommand = definition;
-			}
-
-			return inferredCommand;
+			inferenceCalls++;
+			return migrate;
 		};
 
-		CommandLineInstance parsed = new(
-			[definition], ["alias", "archive.pst"], infer);
+		CommandLineInstance parsed = new([migrate], arguments, infer);
 
+		Assert.That(inferenceCalls, Is.EqualTo(1));
 		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
-		Assert.That(parsed.Command.Name, Is.EqualTo("export"));
-		Assert.That(parsed.Command.Parameters, Does.Contain("archive.pst"));
+		Assert.That(parsed.Command.Name, Is.EqualTo("eml-to-pst"));
+		Assert.That(parsed.Command.Parameters, Is.EqualTo(arguments));
 	}
 
 	/// <summary>
@@ -284,9 +280,9 @@ internal sealed class CommandLineParsingTests
 		string[] labels = ["source"];
 
 		CommandLineInstance first = new(
-			commands, ["alias", .. firstParameters], infer);
+			commands, firstParameters, infer);
 		CommandLineInstance second = new(
-			commands, ["alias", .. secondParameters], infer);
+			commands, secondParameters, infer);
 
 		Assert.That(first.ValidArguments, Is.True, first.ErrorMessage);
 		Assert.That(second.ValidArguments, Is.True, second.ErrorMessage);
