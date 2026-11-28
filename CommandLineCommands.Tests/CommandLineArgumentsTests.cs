@@ -16,7 +16,7 @@ using NUnit.Framework;
 internal sealed class CommandLineArgumentsTests
 {
 	/// <summary>
-	/// Verifies both legacy constructors make inference available to parsing.
+	/// Verifies both legacy constructors forward the first token to inference.
 	/// </summary>
 	/// <param name="useCommandsSet">Whether to pass a command set.</param>
 	/// <remarks>
@@ -25,23 +25,17 @@ internal sealed class CommandLineArgumentsTests
 	/// </remarks>
 	[TestCase(false)]
 	[TestCase(true)]
-	public void ConstructorInfersCommand(bool useCommandsSet)
+	public void ConstructorsUseInferenceCallback(bool useCommandsSet)
 	{
 		Command import = new("import", [], 1, "Import a file");
 		IList<Command> commands = [import];
 		string[] arguments = ["sample.eml", "output"];
 
-		// Use a filename so parsing must rely on the supplied callback.
+		string receivedArgument = null;
 		InferCommand infer = (argument, _) =>
 		{
-			Command inferredCommand = null;
-
-			if (argument == "sample.eml")
-			{
-				inferredCommand = import;
-			}
-
-			return inferredCommand;
+			receivedArgument = argument;
+			return import;
 		};
 
 #pragma warning disable CS0618 // Exercise the supported legacy API.
@@ -58,6 +52,7 @@ internal sealed class CommandLineArgumentsTests
 		}
 #pragma warning restore CS0618
 
+		Assert.That(receivedArgument, Is.EqualTo("sample.eml"));
 		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
 		Assert.That(parsed.Command.Name, Is.EqualTo("import"));
 		Assert.That(parsed.Command.Parameters, Does.Contain("output"));
