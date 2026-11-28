@@ -25,7 +25,7 @@ public class CommandLineInstance
 {
 	private CommandsSet commands;
 	private InferCommand inferCommand;
-	private CommandParseResult parseResult;
+	private CommandLineResult processingResult;
 	private bool useLog;
 
 	/// <summary>
@@ -97,7 +97,8 @@ public class CommandLineInstance
 	/// </summary>
 	/// <param name="commandsList">The registered command definitions.</param>
 	/// <param name="arguments">The command-line arguments.</param>
-	/// <param name="inferCommand">An optional command inference callback.</param>
+	/// <param name="inferCommand">An optional command inference callback.
+	/// </param>
 	/// <param name="validator">An optional callback that runs after built-in
 	/// and per-command validation succeed. Help bypasses this callback.</param>
 	public CommandLineInstance(
@@ -137,7 +138,7 @@ public class CommandLineInstance
 	/// <value>The active command.</value>
 	public Command Command
 	{
-		get { return parseResult.Command; }
+		get { return processingResult.Command; }
 	}
 
 	/// <summary>
@@ -146,7 +147,7 @@ public class CommandLineInstance
 	/// <value>The error message, if any.</value>
 	public string ErrorMessage
 	{
-		get { return parseResult.ErrorMessage; }
+		get { return processingResult.ErrorMessage; }
 	}
 
 	/// <summary>
@@ -185,7 +186,7 @@ public class CommandLineInstance
 	/// or not.</value>
 	public bool ValidArguments
 	{
-		get { return parseResult.IsValid; }
+		get { return processingResult.IsValid; }
 	}
 
 	/// <summary>
@@ -204,7 +205,7 @@ public class CommandLineInstance
 	{
 		this.commands = commands;
 
-		parseResult = CommandLineParser.Parse(
+		processingResult = CommandLineProcessor.Process(
 			commands, arguments, inferCommand, validator);
 	}
 }

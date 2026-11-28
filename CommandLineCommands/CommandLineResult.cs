@@ -1,5 +1,5 @@
 /////////////////////////////////////////////////////////////////////////////
-// <copyright file="CommandParseResult.cs" company="James John McGuire">
+// <copyright file="CommandLineResult.cs" company="James John McGuire">
 // Copyright © 2022 - 2026 James John McGuire. All Rights Reserved.
 // </copyright>
 /////////////////////////////////////////////////////////////////////////////
@@ -9,11 +9,11 @@
 namespace DigitalZenWorks.CommandLine.Commands;
 
 /// <summary>
-/// Represents the outcome of parsing one command-line invocation.
+/// Represents the outcome of one command-line invocation.
 /// </summary>
-internal sealed class CommandParseResult
+internal sealed class CommandLineResult
 {
-	private CommandParseResult(
+	private CommandLineResult(
 		Command? command, bool isValid, string? errorMessage)
 	{
 		Command = command;
@@ -28,36 +28,36 @@ internal sealed class CommandParseResult
 	internal Command? Command { get; }
 
 	/// <summary>
-	/// Gets the parser diagnostic, if available.
+	/// Gets the diagnostic, if available.
 	/// </summary>
 	/// <value>The diagnostic message, or null if there is none.</value>
 	internal string? ErrorMessage { get; }
 
 	/// <summary>
-	/// Gets a value indicating whether parsing succeeded.
+	/// Gets a value indicating whether the invocation succeeded.
 	/// </summary>
-	/// <value>True if parsing succeeded, otherwise false.</value>
+	/// <value>True if the invocation succeeded, otherwise false.</value>
 	internal bool IsValid { get; }
 
 	/// <summary>
-	/// Creates a failed parse result.
+	/// Creates a failed invocation result.
 	/// </summary>
 	/// <param name="command">The command selected before the failure.</param>
-	/// <param name="errorMessage">The parser diagnostic, if available.</param>
-	/// <returns>The failed parse result.</returns>
-	internal static CommandParseResult Failure(
+	/// <param name="errorMessage">The diagnostic, if available.</param>
+	/// <returns>The failed invocation result.</returns>
+	internal static CommandLineResult Failure(
 		Command? command, string? errorMessage)
 	{
-		return new CommandParseResult(command, false, errorMessage);
+		return new CommandLineResult(command, false, errorMessage);
 	}
 
 	/// <summary>
-	/// Creates a successful parse result.
+	/// Creates a successful invocation result.
 	/// </summary>
 	/// <param name="command">The parsed command.</param>
-	/// <returns>The successful parse result.</returns>
-	internal static CommandParseResult Success(Command command)
+	/// <returns>The successful invocation result.</returns>
+	internal static CommandLineResult Success(Command command)
 	{
-		return new CommandParseResult(command, true, null);
+		return new CommandLineResult(command, true, null);
 	}
 }

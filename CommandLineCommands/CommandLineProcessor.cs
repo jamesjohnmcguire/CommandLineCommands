@@ -1,5 +1,5 @@
 /////////////////////////////////////////////////////////////////////////////
-// <copyright file="CommandLineParser.cs" company="James John McGuire">
+// <copyright file="CommandLineProcessor.cs" company="James John McGuire">
 // Copyright © 2022 - 2026 James John McGuire. All Rights Reserved.
 // </copyright>
 /////////////////////////////////////////////////////////////////////////////
@@ -12,15 +12,15 @@ using System.Globalization;
 using System.Linq;
 
 /// <summary>
-/// Parses one invocation against a set of command definitions.
+/// Processes one invocation against a set of command definitions.
 /// </summary>
-internal sealed class CommandLineParser
+internal sealed class CommandLineProcessor
 {
 	private readonly string[] arguments;
 	private readonly CommandsSet commands;
 	private readonly InferCommand inferCommand;
 
-	private CommandLineParser(
+	private CommandLineProcessor(
 		CommandsSet commands, string[] arguments, InferCommand inferCommand)
 	{
 		this.commands = commands;
@@ -29,21 +29,21 @@ internal sealed class CommandLineParser
 	}
 
 	/// <summary>
-	/// Parses arguments and returns the selected command and its status.
+	/// Processes arguments and returns the selected command and its status.
 	/// </summary>
 	/// <param name="commands">The registered command definitions.</param>
 	/// <param name="arguments">The command-line arguments.</param>
 	/// <param name="inferCommand">The optional command inference callback.</param>
 	/// <param name="validator">The optional instance-wide validator.</param>
-	/// <returns>The outcome of parsing the invocation.</returns>
-	internal static CommandParseResult Parse(
+	/// <returns>The outcome of the invocation.</returns>
+	internal static CommandLineResult Process(
 		CommandsSet commands,
 		string[] arguments,
 		InferCommand inferCommand,
 		CommandValidator validator)
 	{
-		CommandLineParser parser = new(commands, arguments, inferCommand);
-		return parser.ProcessArguments(validator);
+		CommandLineProcessor processor = new(commands, arguments, inferCommand);
+		return processor.ProcessInvocation(validator);
 	}
 
 	private static Command CreateParsedCommand(
@@ -162,6 +162,22 @@ internal sealed class CommandLineParser
 		return isValidRequiredParameter;
 	}
 
+#nullable enable annotations
+	private static string? ValidateCommand(
+		Command command,
+		CommandValidator? commandValidator,
+		CommandValidator? instanceValidator)
+	{
+		string? errorMessage = commandValidator?.Invoke(command);
+		if (errorMessage == null && instanceValidator != null)
+		{
+			errorMessage = instanceValidator(command);
+		}
+
+		return errorMessage;
+	}
+#nullable restore annotations
+
 	private Command GetCommandCandidate(string commandArgument)
 	{
 		Command candidate = null;
@@ -196,14 +212,14 @@ internal sealed class CommandLineParser
 		return command;
 	}
 
-	private CommandParseResult ProcessArguments(
+	private CommandLineResult ProcessInvocation(
 		CommandValidator validator)
 	{
-		CommandParseResult result;
+		CommandLineResult result;
 
 		if (arguments == null || arguments.Length < 1)
 		{
-			result = CommandParseResult.Failure(
+			result = CommandLineResult.Failure(
 				null, "There are no arguments given.");
 		}
 		else
@@ -224,7 +240,7 @@ internal sealed class CommandLineParser
 
 			if (command == null)
 			{
-				result = CommandParseResult.Failure(null, "Unknown command.");
+				result = CommandLineResult.Failure(null, "Unknown command.");
 			}
 			else
 			{
@@ -232,16 +248,12 @@ internal sealed class CommandLineParser
 
 				if (result.IsValid == true && command.Name != "help")
 				{
-					string errorMessage =
-						definition?.Validator?.Invoke(command);
-					if (errorMessage == null && validator != null)
-					{
-						errorMessage = validator(command);
-					}
+					string errorMessage = ValidateCommand(
+						command, definition?.Validator, validator);
 
 					if (errorMessage != null)
 					{
-						result = CommandParseResult.Failure(
+						result = CommandLineResult.Failure(
 							command, errorMessage);
 					}
 				}
@@ -251,10 +263,10 @@ internal sealed class CommandLineParser
 		return result;
 	}
 
-	private CommandParseResult ProcessCommandArguments(
+	private CommandLineResult ProcessCommandArguments(
 		Command command, Command definition)
 	{
-		CommandParseResult result = null;
+		CommandLineResult result = null;
 		int parameterCount = 0;
 
 		// The first token has already been used for command selection.
@@ -272,7 +284,7 @@ internal sealed class CommandLineParser
 						CultureInfo.InvariantCulture,
 						"Unknown option:{0}.",
 						argument);
-					result = CommandParseResult.Failure(command, errorMessage);
+					result = CommandLineResult.Failure(command, errorMessage);
 					break;
 				}
 			}
@@ -287,12 +299,12 @@ internal sealed class CommandLineParser
 		{
 			if (parameterCount < command.ParameterCount)
 			{
-				result = CommandParseResult.Failure(
+				result = CommandLineResult.Failure(
 					command, "Incorrect amount of parameters.");
 			}
 			else
 			{
-				result = CommandParseResult.Success(command);
+				result = CommandLineResult.Success(command);
 			}
 		}
 
