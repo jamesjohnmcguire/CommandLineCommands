@@ -15,6 +15,36 @@ using NUnit.Framework;
 internal sealed class CommandLineParsingTests
 {
 	/// <summary>
+	/// Verifies a registered command name bypasses inference.
+	/// </summary>
+	[Test]
+	public void ConstructorBypassesInferenceForRegisteredCommand()
+	{
+		Command migrate = new("eml-to-pst", [], 2, "Migrate mail");
+		Command other = new("other");
+		int inferenceCalls = 0;
+
+		// A different result makes an accidental override observable.
+		InferCommand infer = (_, _) =>
+		{
+			inferenceCalls++;
+			return other;
+		};
+
+		string[] arguments = ["eml-to-pst", "sample.eml", "output.pst"];
+		string[] expectedParameters = ["sample.eml", "output.pst"];
+
+		CommandLineInstance parsed = new([migrate, other], arguments, infer);
+
+		Assert.That(inferenceCalls, Is.Zero);
+		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(parsed.Command.Name, Is.EqualTo("eml-to-pst"));
+		Assert.That(
+			parsed.Command.Parameters,
+			Is.EqualTo(expectedParameters));
+	}
+
+	/// <summary>
 	/// Verifies a callback can supply the command for an invocation.
 	/// </summary>
 	/// <remarks>

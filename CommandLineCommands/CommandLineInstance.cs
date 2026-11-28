@@ -11,7 +11,7 @@ namespace DigitalZenWorks.CommandLine.Commands;
 using System.Collections.Generic;
 
 /// <summary>
-/// Delegate to infer a command.
+/// Infers a command when the first argument has no registered command name.
 /// </summary>
 /// <param name="argument">The first argument to check upon.</param>
 /// <param name="commands">The list of allowed commands.</param>

@@ -178,23 +178,6 @@ internal sealed class CommandLineProcessor
 	}
 #nullable restore annotations
 
-	private Command GetCommandCandidate(string commandArgument)
-	{
-		Command candidate = null;
-		bool isHelpCommand = IsHelpCommand(arguments);
-
-		if (isHelpCommand == true)
-		{
-			candidate = new("help");
-		}
-		else if (inferCommand != null)
-		{
-			candidate = inferCommand(commandArgument, commands.Commands);
-		}
-
-		return candidate;
-	}
-
 	private Command GetCommandTemplate(string commandName)
 	{
 		Command command = null;
@@ -225,17 +208,32 @@ internal sealed class CommandLineProcessor
 		else
 		{
 			string commandName = arguments[0];
-			Command command = GetCommandCandidate(commandName);
-			if (command != null)
-			{
-				commandName = command.Name;
-			}
+			Command command;
+			Command definition;
+			bool isHelp = IsHelpCommand(arguments);
 
-			Command definition = GetCommandTemplate(commandName);
-			if (definition != null &&
-				(command == null || ReferenceEquals(command, definition)))
+			if (isHelp == true)
 			{
-				command = CreateParsedCommand(commandName, definition);
+				command = new("help");
+				definition = GetCommandTemplate(command.Name);
+			}
+			else
+			{
+				definition = GetCommandTemplate(commandName);
+				command = definition;
+				if (definition == null && inferCommand != null)
+				{
+					command = inferCommand(commandName, commands.Commands);
+					if (command != null)
+					{
+						definition = GetCommandTemplate(command.Name);
+					}
+				}
+
+				if (definition != null && ReferenceEquals(command, definition))
+				{
+					command = CreateParsedCommand(definition.Name, definition);
+				}
 			}
 
 			if (command == null)
