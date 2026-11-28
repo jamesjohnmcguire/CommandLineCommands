@@ -15,6 +15,38 @@ using NUnit.Framework;
 internal sealed class CommandLineParsingTests
 {
 	/// <summary>
+	/// Verifies a callback can supply the command for an invocation.
+	/// </summary>
+	/// <remarks>
+	/// The supplied command already has a positional value. Option
+	/// definitions still come from the registered command of the same name.
+	/// </remarks>
+	[Test]
+	public void ConstructorExposesCallbackSuppliedCommand()
+	{
+		CommandOption timeout = new("t", "timeout", true);
+		Command definition = new("export", [timeout], 1, "Export a file");
+		Command suppliedCommand = new("export", [], ["inferred.pst"]);
+
+		// Supply an invocation with a value derived from the alias.
+		InferCommand infer = (_, _) => suppliedCommand;
+		string[] arguments = ["alias", "--timeout", "30", "explicit.pst"];
+		string[] expectedParameters = ["inferred.pst", "explicit.pst"];
+
+		CommandLineInstance parsed = new([definition], arguments, infer);
+
+		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(parsed.Command, Is.SameAs(suppliedCommand));
+		Assert.That(
+			parsed.Command.Parameters,
+			Is.EqualTo(expectedParameters));
+
+		CommandOption option = parsed.Command.GetOption("t", "timeout");
+		Assert.That(option, Is.Not.Null);
+		Assert.That(option.Parameter, Is.EqualTo("30"));
+	}
+
+	/// <summary>
 	/// Verifies a constructor exposes the parsed options and parameters.
 	/// </summary>
 	[Test]

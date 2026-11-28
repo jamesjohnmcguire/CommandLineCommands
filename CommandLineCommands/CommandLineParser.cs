@@ -42,6 +42,14 @@ internal sealed class CommandLineParser
 		return parser.ProcessArguments();
 	}
 
+	private static Command CreateParsedCommand(
+		string commandName, Command definition)
+	{
+		IList<CommandOption> options = [];
+		return new Command(
+			commandName, options, definition.ParameterCount, definition.Description);
+	}
+
 	private static CommandOption GetCommandOption(
 		IList<CommandOption> options,
 		string optionName,
@@ -208,43 +216,21 @@ internal sealed class CommandLineParser
 		return isValidRequiredParameter;
 	}
 
-	private Command GetCommand(string commandName)
+	private Command GetCommandCandidate(string commandArgument)
 	{
-		Command command = null;
-		Command commandTemplate = GetCommandTemplate(commandName);
-
-		if (commandTemplate != null)
-		{
-			IList<CommandOption> options = [];
-
-			command = new Command(
-				commandName,
-				options,
-				commandTemplate.ParameterCount,
-				commandTemplate.Description);
-		}
-
-		return command;
-	}
-
-	private Command GetCommand(string[] arguments)
-	{
-		Command command;
-		string commandArgument = arguments[0];
+		Command candidate = null;
 		bool isHelpCommand = IsHelpCommand(arguments);
 
 		if (isHelpCommand == true)
 		{
-			command = new("help");
+			candidate = new("help");
 		}
-		else
+		else if (inferCommand != null)
 		{
-			command = GetInferCommand(commandArgument);
-
-			command ??= GetCommand(commandArgument);
+			candidate = inferCommand(commandArgument, commands.Commands);
 		}
 
-		return command;
+		return candidate;
 	}
 
 	private Command GetCommandTemplate(string commandName)
@@ -262,31 +248,6 @@ internal sealed class CommandLineParser
 		}
 
 		return command;
-	}
-
-	private Command GetInferCommand(string argument)
-	{
-		Command inferredCommand = null;
-
-		if (inferCommand != null)
-		{
-			inferredCommand =
-				inferCommand(argument, commands.Commands);
-
-			if (inferredCommand != null)
-			{
-				Command definition = GetCommandTemplate(inferredCommand.Name);
-				bool usesDefinition =
-					ReferenceEquals(inferredCommand, definition);
-
-				if (usesDefinition == true)
-				{
-					inferredCommand = GetCommand(inferredCommand.Name);
-				}
-			}
-		}
-
-		return inferredCommand;
 	}
 
 	private bool ProcessArgument(
@@ -367,25 +328,38 @@ internal sealed class CommandLineParser
 		}
 		else
 		{
-			Command command = GetCommand(arguments);
+			string commandName = arguments[0];
+			Command command = GetCommandCandidate(commandName);
+			if (command != null)
+			{
+				commandName = command.Name;
+			}
+
+			Command definition = GetCommandTemplate(commandName);
+			if (definition != null &&
+				(command == null || ReferenceEquals(command, definition)))
+			{
+				command = CreateParsedCommand(commandName, definition);
+			}
+
 			if (command == null)
 			{
 				result = CommandParseResult.Failure(null, "Unknown command.");
 			}
 			else
 			{
-				result = ProcessCommandArguments(command);
+				result = ProcessCommandArguments(command, definition);
 			}
 		}
 
 		return result;
 	}
 
-	private CommandParseResult ProcessCommandArguments(Command command)
+	private CommandParseResult ProcessCommandArguments(
+		Command command, Command definition)
 	{
 		CommandParseResult result = null;
 		int parameterCount = 0;
-		Command commandTemplate = GetCommandTemplate(command.Name);
 
 		// The first token has already been used for command selection.
 		for (int index = 1; index < arguments.Length; index++)
@@ -394,7 +368,7 @@ internal sealed class CommandLineParser
 			bool validArgument = ProcessArgument(
 				argument,
 				command,
-				commandTemplate,
+				definition,
 				ref index,
 				ref parameterCount,
 				out string errorMessage);
