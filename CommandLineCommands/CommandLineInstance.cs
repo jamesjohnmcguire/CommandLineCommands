@@ -90,6 +90,47 @@ public class CommandLineInstance
 		Initialize(commands, arguments);
 	}
 
+#nullable enable annotations
+	/// <summary>
+	/// Initializes a new instance of the
+	/// <see cref="CommandLineInstance"/> class with a validator.
+	/// </summary>
+	/// <param name="commandsList">The registered command definitions.</param>
+	/// <param name="arguments">The command-line arguments.</param>
+	/// <param name="inferCommand">An optional command inference callback.</param>
+	/// <param name="validator">An optional callback that runs after built-in
+	/// and per-command validation succeed. Help bypasses this callback.</param>
+	public CommandLineInstance(
+		IList<Command> commandsList,
+		string[] arguments,
+		InferCommand? inferCommand,
+		CommandValidator? validator)
+		: this(
+			new CommandsSet(commandsList), arguments, inferCommand, validator)
+	{
+	}
+
+	/// <summary>
+	/// Initializes a new instance of the
+	/// <see cref="CommandLineInstance"/> class with a validator.
+	/// </summary>
+	/// <param name="commands">The set of valid commands.</param>
+	/// <param name="arguments">The command-line arguments.</param>
+	/// <param name="inferCommand">An optional command inference callback.</param>
+	/// <param name="validator">An optional callback that runs after built-in
+	/// and per-command validation succeed. Help bypasses this callback.</param>
+	public CommandLineInstance(
+		CommandsSet commands,
+		string[] arguments,
+		InferCommand? inferCommand,
+		CommandValidator? validator)
+	{
+		this.inferCommand = inferCommand;
+
+		Initialize(commands, arguments, validator);
+	}
+#nullable restore annotations
+
 	/// <summary>
 	/// Gets the active command.
 	/// </summary>
@@ -156,10 +197,14 @@ public class CommandLineInstance
 		commands.ShowHelp(title);
 	}
 
-	private void Initialize(CommandsSet commands, string[] arguments)
+	private void Initialize(
+		CommandsSet commands,
+		string[] arguments,
+		CommandValidator validator = null)
 	{
 		this.commands = commands;
 
-		parseResult = CommandLineParser.Parse(commands, arguments, inferCommand);
+		parseResult = CommandLineParser.Parse(
+			commands, arguments, inferCommand, validator);
 	}
 }

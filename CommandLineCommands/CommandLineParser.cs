@@ -34,12 +34,16 @@ internal sealed class CommandLineParser
 	/// <param name="commands">The registered command definitions.</param>
 	/// <param name="arguments">The command-line arguments.</param>
 	/// <param name="inferCommand">The optional command inference callback.</param>
+	/// <param name="validator">The optional instance-wide validator.</param>
 	/// <returns>The outcome of parsing the invocation.</returns>
 	internal static CommandParseResult Parse(
-		CommandsSet commands, string[] arguments, InferCommand inferCommand)
+		CommandsSet commands,
+		string[] arguments,
+		InferCommand inferCommand,
+		CommandValidator validator)
 	{
 		CommandLineParser parser = new(commands, arguments, inferCommand);
-		return parser.ProcessArguments();
+		return parser.ProcessArguments(validator);
 	}
 
 	private static Command CreateParsedCommand(
@@ -192,7 +196,8 @@ internal sealed class CommandLineParser
 		return command;
 	}
 
-	private CommandParseResult ProcessArguments()
+	private CommandParseResult ProcessArguments(
+		CommandValidator validator)
 	{
 		CommandParseResult result;
 
@@ -229,6 +234,10 @@ internal sealed class CommandLineParser
 				{
 					string errorMessage =
 						definition?.Validator?.Invoke(command);
+					if (errorMessage == null && validator != null)
+					{
+						errorMessage = validator(command);
+					}
 
 					if (errorMessage != null)
 					{
