@@ -77,31 +77,6 @@ internal sealed class CommandLineParser
 		return option;
 	}
 
-	private static string GetOptionName(string argument, bool isLongFormOption)
-	{
-		string optionName;
-
-		if (isLongFormOption == true)
-		{
-#if NETCOREAPP2_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
-			optionName = argument[2..];
-#else
-			optionName = argument.Substring(2);
-#endif
-
-		}
-		else
-		{
-#if NETCOREAPP2_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
-			optionName = argument[1..];
-#else
-			optionName = argument.Substring(1);
-#endif
-		}
-
-		return optionName;
-	}
-
 	private static bool IsHelpCommand(string[] arguments)
 	{
 		bool isHelp = false;
@@ -152,39 +127,6 @@ internal sealed class CommandLineParser
 		}
 
 		return isOption;
-	}
-
-	private static bool IsValidOption(
-		IList<CommandOption> options, string[] arguments, int index)
-	{
-		bool isValidOption = false;
-
-		if (arguments.Length > index)
-		{
-			string argument = arguments[index];
-
-			bool isOption = IsOption(argument);
-
-			if (isOption == true)
-			{
-				bool isLongFormOption = IsLongFormOption(argument);
-
-				string optionName = GetOptionName(argument, isLongFormOption);
-
-				CommandOption option = GetCommandOption(
-					options,
-					optionName,
-					isLongFormOption);
-
-				if (option != null)
-				{
-					isValidOption =
-						IsValidRequiredParameter(option, arguments, index);
-				}
-			}
-		}
-
-		return isValidOption;
 	}
 
 	private static bool IsValidRequiredParameter(
@@ -250,73 +192,6 @@ internal sealed class CommandLineParser
 		return command;
 	}
 
-	private bool ProcessArgument(
-		string argument,
-		Command command,
-		Command commandTemplate,
-		ref int index,
-		ref int parameterCount,
-		out string errorMessage)
-	{
-		bool validArgument = false;
-		errorMessage = null;
-
-		bool isOption = IsOption(argument);
-
-		if (isOption == true)
-		{
-			bool isValidOption = IsValidOption(
-				commandTemplate.Options, arguments, index);
-
-			if (isValidOption == false)
-			{
-				errorMessage = string.Format(
-					CultureInfo.InvariantCulture,
-					"Unknown option:{0}.",
-					argument);
-			}
-			else
-			{
-				bool isLongFormOption = IsLongFormOption(argument);
-
-				CommandOption option = GetCommandOption(
-					commandTemplate.Options,
-					argument,
-					isLongFormOption);
-
-				if (option != null)
-				{
-					CommandOption parsedOption = new(
-						option.ShortName,
-						option.LongName,
-						option.RequiresParameter);
-
-					parsedOption.ArgumentIndex = option.ArgumentIndex;
-					parsedOption.Parameter = option.Parameter;
-
-					if (parsedOption.RequiresParameter == true)
-					{
-						// The next argument is taken.
-						index++;
-						parsedOption.Parameter = arguments[index];
-					}
-
-					command.Options.Add(parsedOption);
-					validArgument = true;
-				}
-			}
-		}
-		else
-		{
-			// Assuming remaining arguments as parameters.
-			command.Parameters.Add(argument);
-			parameterCount++;
-			validArgument = true;
-		}
-
-		return validArgument;
-	}
-
 	private CommandParseResult ProcessArguments()
 	{
 		CommandParseResult result;
@@ -365,18 +240,25 @@ internal sealed class CommandLineParser
 		for (int index = 1; index < arguments.Length; index++)
 		{
 			string argument = arguments[index];
-			bool validArgument = ProcessArgument(
-				argument,
-				command,
-				definition,
-				ref index,
-				ref parameterCount,
-				out string errorMessage);
-
-			if (validArgument == false)
+			bool isOption = IsOption(argument);
+			if (isOption == true)
 			{
-				result = CommandParseResult.Failure(command, errorMessage);
-				break;
+				bool optionAdded = TryAddOption(
+					argument, command, definition, ref index);
+				if (optionAdded == false)
+				{
+					string errorMessage = string.Format(
+						CultureInfo.InvariantCulture,
+						"Unknown option:{0}.",
+						argument);
+					result = CommandParseResult.Failure(command, errorMessage);
+					break;
+				}
+			}
+			else
+			{
+				command.Parameters.Add(argument);
+				parameterCount++;
 			}
 		}
 
@@ -394,5 +276,36 @@ internal sealed class CommandLineParser
 		}
 
 		return result;
+	}
+
+	private bool TryAddOption(
+		string argument, Command command, Command definition, ref int index)
+	{
+		bool optionAdded = false;
+		bool isLongFormOption = IsLongFormOption(argument);
+		CommandOption option = GetCommandOption(
+			definition.Options, argument, isLongFormOption);
+
+		if (option != null &&
+			IsValidRequiredParameter(option, arguments, index))
+		{
+			CommandOption parsedOption = new(
+				option.ShortName,
+				option.LongName,
+				option.RequiresParameter);
+			parsedOption.ArgumentIndex = option.ArgumentIndex;
+			parsedOption.Parameter = option.Parameter;
+
+			if (parsedOption.RequiresParameter == true)
+			{
+				index++;
+				parsedOption.Parameter = arguments[index];
+			}
+
+			command.Options.Add(parsedOption);
+			optionAdded = true;
+		}
+
+		return optionAdded;
 	}
 }
