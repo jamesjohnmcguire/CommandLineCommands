@@ -224,6 +224,18 @@ internal sealed class CommandLineParser
 			else
 			{
 				result = ProcessCommandArguments(command, definition);
+
+				if (result.IsValid == true && command.Name != "help")
+				{
+					string errorMessage =
+						definition?.Validator?.Invoke(command);
+
+					if (errorMessage != null)
+					{
+						result = CommandParseResult.Failure(
+							command, errorMessage);
+					}
+				}
 			}
 		}
 

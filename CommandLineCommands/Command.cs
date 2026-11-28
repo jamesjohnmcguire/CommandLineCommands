@@ -144,6 +144,19 @@ public class Command
 	}
 #pragma warning restore CA2227
 
+#nullable enable annotations
+	/// <summary>
+	/// Gets or sets the callback for validating a parsed invocation.
+	/// </summary>
+	/// <value>The validator, or null to use built-in checks only.</value>
+	/// <remarks>
+	/// Set this on a registered definition before parsing. The callback runs
+	/// after built-in checks succeed and is skipped for help requests.
+	/// </remarks>
+	[JsonIgnore]
+	public CommandValidator? Validator { get; set; }
+#nullable restore annotations
+
 	/// <summary>
 	/// Does option exist.
 	/// </summary>
