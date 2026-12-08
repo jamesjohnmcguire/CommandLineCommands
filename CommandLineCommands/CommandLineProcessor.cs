@@ -67,6 +67,19 @@ internal sealed class CommandLineProcessor
 		return command;
 	}
 
+	private static void EnsureWritableLists(Command command)
+	{
+		if (command.Options.IsReadOnly == true)
+		{
+			command.Options = [.. command.Options];
+		}
+
+		if (command.Parameters.IsReadOnly == true)
+		{
+			command.Parameters = [.. command.Parameters];
+		}
+	}
+
 	private static CommandOption GetCommandOption(
 		IList<CommandOption> options,
 		string optionName,
@@ -268,6 +281,11 @@ internal sealed class CommandLineProcessor
 						{
 							definition = command;
 							command = CreateParsedUnregisteredCommand(command);
+						}
+						else if (ReferenceEquals(command, definition) == false)
+						{
+							// Parsed values are added to this supplied command.
+							EnsureWritableLists(command);
 						}
 					}
 				}

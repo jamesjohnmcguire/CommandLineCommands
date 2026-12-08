@@ -17,6 +17,13 @@ using System.Collections.Generic;
 /// input to the inferred command.</param>
 /// <param name="commands">The list of allowed commands.</param>
 /// <returns>The inferred command, if any.</returns>
+/// <remarks>
+/// Returning a registered definition, or a command whose name is not
+/// registered, leaves that object unchanged, as parsing uses a copy. Returning
+/// a new command with a registered name makes it the active command, and adds
+/// the parsed options and parameters to it. Return a new instance for each
+/// parse in that case, as a reused instance accumulates values.
+/// </remarks>
 public delegate Command InferCommand(string argument, IList<Command> commands);
 
 /// <summary>

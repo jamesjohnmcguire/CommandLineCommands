@@ -7,6 +7,7 @@
 namespace DigitalZenWorks.CommandLine.Commands.Tests;
 
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using NUnit.Framework;
 
 /// <summary>
@@ -201,6 +202,96 @@ internal sealed class SuppliedCommandTests
 			parsed.ErrorMessage,
 			Is.EqualTo("Incorrect amount of parameters."));
 		Assert.That(suppliedCalls, Is.Zero);
+	}
+
+	/// <summary>
+	/// Verifies fixed-size lists are replaced, leaving the originals intact.
+	/// </summary>
+	[Test]
+	public void ConstructorAcceptsFixedSizeLists()
+	{
+		CommandOption verbose = new("v", "verbose");
+		Command definition = new("export", [verbose], 0, "Export a file");
+		CommandOption[] options = [];
+		string[] parameters = ["prefilled.pst"];
+		Command supplied = new("export", options, parameters);
+		string[] arguments = ["first.pst", "-v"];
+		string[] expectedParameters = ["prefilled.pst", "first.pst"];
+
+		CommandLineInstance parsed =
+			new([definition], arguments, (_, _) => supplied);
+
+		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(parsed.Command, Is.SameAs(supplied));
+		Assert.That(
+			parsed.Command.Parameters,
+			Is.EqualTo(expectedParameters));
+		Assert.That(parsed.Command.DoesOptionExist("v", "verbose"), Is.True);
+		Assert.That(options, Is.Empty);
+		Assert.That(parameters, Has.Length.EqualTo(1));
+	}
+
+	/// <summary>
+	/// Verifies read-only lists are replaced, leaving the originals intact.
+	/// </summary>
+	[Test]
+	public void ConstructorAcceptsReadOnlyLists()
+	{
+		Command definition = new("export");
+		List<string> values = [];
+		ReadOnlyCollection<string> parameters = new(values);
+		Command supplied = new("export", [], parameters);
+
+		CommandLineInstance parsed =
+			new([definition], ["first.pst"], (_, _) => supplied);
+
+		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(parsed.Command.Parameters, Has.Count.EqualTo(1));
+		Assert.That(values, Is.Empty);
+	}
+
+	/// <summary>
+	/// Verifies writable lists on a supplied command are used directly.
+	/// </summary>
+	[Test]
+	public void ConstructorKeepsWritableLists()
+	{
+		Command definition = new("export");
+		List<CommandOption> options = [];
+		List<string> parameters = [];
+		Command supplied = new("export", options, parameters);
+
+		CommandLineInstance parsed =
+			new([definition], ["first.pst"], (_, _) => supplied);
+
+		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(supplied.Options, Is.SameAs(options));
+		Assert.That(supplied.Parameters, Is.SameAs(parameters));
+		Assert.That(parameters, Has.Count.EqualTo(1));
+	}
+
+	/// <summary>
+	/// Verifies reusing a supplied command accumulates parsed values.
+	/// </summary>
+	/// <remarks>
+	/// This pins the documented contract: a supplied command for a registered
+	/// name is modified, so callbacks return a new instance for each parse.
+	/// </remarks>
+	[Test]
+	public void ReusedCommandAccumulatesValues()
+	{
+		Command definition = new("export");
+		Command supplied = new("export");
+		string[] expectedParameters = ["first.pst", "second.pst"];
+
+		_ = new CommandLineInstance(
+			[definition], ["first.pst"], (_, _) => supplied);
+		CommandLineInstance second = new(
+			[definition], ["second.pst"], (_, _) => supplied);
+
+		Assert.That(
+			second.Command.Parameters,
+			Is.EqualTo(expectedParameters));
 	}
 
 	/// <summary>

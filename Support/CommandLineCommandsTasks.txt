@@ -7,9 +7,6 @@ Enhance Documentation
 	Delete entries as they are completed.
 
 	Major Bugs
-		Inference
-			Stop null or fixed-size lists on a supplied command from throwing
-			Document that a supplied command is modified, and accumulates if reused
 		Options
 			Restore last value wins for repeated options
 		Validators
@@ -20,6 +17,8 @@ Enhance Documentation
 			Handle a null Name
 
 	Design Improvements
+		Document the validation order in the XML documentation
+		Pin ParameterCount 0 with a validator as the way to replace the count check
 		Make CommandLineInstance.UseLog and CommandLineArguments.UseLog work
 			Release note: help is lost if there is no logging adapter
 		Show UsageStatement in the help output
@@ -59,6 +58,7 @@ Enhance Documentation
 
 	Release
 		Document validators and inference in the README
+			Add a validation order section, with the ParameterCount 0 override
 		Add release notes, including the behavior changes since 1.5.23
 			Registered command names bypass inference
 			The argument triggering inference remains a parameter
@@ -95,6 +95,9 @@ Deferred
 		git nosuch -h reports the unknown command, but here it is help
 
 Backlog
+	Add a named option for unknown options, such as AllowUnknownOptions
+		Only if a real case appears, such as passing them through to another tool
+		It must define what an unknown option becomes
 	Add help topics, showing help for one command
 		For example: help export, or export --help
 		Help parameters already hold the topic for help export
