@@ -6,6 +6,7 @@
 
 namespace DigitalZenWorks.CommandLine.Commands.Tests;
 
+using System.Collections.Generic;
 using NUnit.Framework;
 
 /// <summary>
@@ -13,6 +14,51 @@ using NUnit.Framework;
 /// </summary>
 internal sealed class HelpCommandTests
 {
+	/// <summary>
+	/// Verifies help as a command is valid, registered or not.
+	/// </summary>
+	/// <param name="registerHelp">Whether to register a help command.</param>
+	/// <param name="first">The first argument.</param>
+	/// <param name="second">The second argument, if any.</param>
+	[TestCase(true, "help", null)]
+	[TestCase(false, "help", null)]
+	[TestCase(true, "HELP", null)]
+	[TestCase(false, "HELP", null)]
+	[TestCase(true, "help", "export")]
+	[TestCase(false, "help", "export")]
+	[TestCase(true, "help", "help")]
+	[TestCase(false, "help", "help")]
+	[TestCase(true, "help", "-h")]
+	[TestCase(false, "help", "-h")]
+	[TestCase(true, "help", "--help")]
+	[TestCase(false, "help", "--help")]
+	public void ConstructorExposesHelpCommand(
+		bool registerHelp, string first, string second)
+	{
+		CommandOption host = new("h", "host", true);
+		Command export = new("export", [host], 1, "Export a file");
+		List<Command> commands = [export];
+
+		if (registerHelp == true)
+		{
+			Command helpDefinition = new("help");
+			commands.Add(helpDefinition);
+		}
+
+		string[] arguments = [first];
+
+		if (second != null)
+		{
+			arguments = [first, second];
+		}
+
+		CommandLineInstance parsed = new(commands, arguments);
+
+		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(parsed.ErrorMessage, Is.Null);
+		Assert.That(parsed.Command.Name, Is.EqualTo("help"));
+	}
+
 	/// <summary>
 	/// Verifies help parses the same whether or not it is registered.
 	/// </summary>
