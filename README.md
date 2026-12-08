@@ -158,7 +158,7 @@ dotnet test CommandLineCommands.slnx --configuration Debug
 ```
 
 See the [development notes][development-notes] for Release builds,
-versioning, trusted publishing, and the `build.cmd` helper.
+versioning, trusted publishing, and the `build.cmd` and `build.sh` helpers.
 
 ## Contributing
 

@@ -4,6 +4,7 @@
 *.csproj text eol=lf
 *.slnx text eol=lf
 *.md text eol=lf
+*.sh text eol=lf
 .github/workflows/*.yml text eol=lf
 .gitignore text eol=lf
 .editorconfig text eol=lf

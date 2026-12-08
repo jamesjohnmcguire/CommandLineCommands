@@ -17,6 +17,12 @@ The command script also builds the library in Debug configuration:
 .\DevelopmentTools\build.cmd
 ```
 
+Or, from Bash:
+
+```shell
+./DevelopmentTools/build.sh
+```
+
 For a Release build across every configured library target:
 
 ```shell
@@ -67,6 +73,12 @@ publication from the current remote `main`:
 
 ```shell
 .\DevelopmentTools\build.cmd publish
+```
+
+Or, from Bash:
+
+```shell
+./DevelopmentTools/build.sh publish
 ```
 
 The script reads `Version` from the local library project and supplies it as the
