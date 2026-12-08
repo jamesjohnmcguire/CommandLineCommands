@@ -173,6 +173,129 @@ internal sealed class HelpCommandTests
 	}
 
 	/// <summary>
+	/// Verifies a command's own option takes precedence over help detection.
+	/// </summary>
+	/// <param name="shortName">The option's short name.</param>
+	/// <param name="longName">The option's long name.</param>
+	/// <param name="argument">The argument naming the option.</param>
+	[TestCase("h", "host", "-h")]
+	[TestCase("H", "host", "-H")]
+	[TestCase("?", "query", "-?")]
+	[TestCase("x", "help", "--help")]
+	public void ConstructorParsesCommandsOwnHelpOption(
+		string shortName, string longName, string argument)
+	{
+		CommandOption option = new(shortName, longName, true);
+		Command connect = new("connect", [option], 0, "Connect to a host");
+		string[] arguments = ["connect", argument, "db1"];
+
+		CommandLineInstance parsed = new([connect], arguments);
+
+		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(parsed.Command.Name, Is.EqualTo("connect"));
+
+		CommandOption parsedOption =
+			parsed.Command.GetOption(shortName, longName);
+		Assert.That(parsedOption.Parameter, Is.EqualTo("db1"));
+	}
+
+	/// <summary>
+	/// Verifies validators run when a help flag is the command's own option.
+	/// </summary>
+	[Test]
+	public void ConstructorRunsValidatorForCommandsOwnHelpOption()
+	{
+		CommandOption host = new("h", "host", true);
+		Command connect = new("connect", [host], 0, "Connect to a host");
+		connect.Validator = _ => "Rejected.";
+
+		CommandLineInstance parsed =
+			new([connect], ["connect", "-h", "db1"]);
+
+		Assert.That(parsed.ValidArguments, Is.False);
+		Assert.That(parsed.ErrorMessage, Is.EqualTo("Rejected."));
+	}
+
+	/// <summary>
+	/// Verifies a help flag the command does not own still requests help.
+	/// </summary>
+	/// <param name="argument">The help flag.</param>
+	[TestCase("--help")]
+	[TestCase("-?")]
+	[TestCase("-H")]
+	public void ConstructorExposesHelpForFlagBesideOwnOption(string argument)
+	{
+		CommandOption host = new("h", "host", true);
+		Command connect = new("connect", [host], 0, "Connect to a host");
+		string[] arguments = ["connect", "-h", "db1", argument];
+
+		CommandLineInstance parsed = new([connect], arguments);
+
+		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(parsed.Command.Name, Is.EqualTo("help"));
+	}
+
+	/// <summary>
+	/// Verifies another command's option does not change help detection.
+	/// </summary>
+	[Test]
+	public void ConstructorIgnoresHelpOptionOfOtherCommand()
+	{
+		CommandOption host = new("h", "host", true);
+		Command connect = new("connect", [host], 0, "Connect to a host");
+		Command export = new("export");
+
+		CommandLineInstance parsed =
+			new([connect, export], ["export", "-h"]);
+
+		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(parsed.Command.Name, Is.EqualTo("help"));
+	}
+
+	/// <summary>
+	/// Verifies a help flag before any command still requests help.
+	/// </summary>
+	[Test]
+	public void ConstructorExposesHelpForFlagBeforeCommand()
+	{
+		CommandOption host = new("h", "host", true);
+		Command connect = new("connect", [host], 0, "Connect to a host");
+
+		CommandLineInstance parsed = new([connect], ["-h", "connect"]);
+
+		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(parsed.Command.Name, Is.EqualTo("help"));
+	}
+
+	/// <summary>
+	/// Verifies help detection does not run inference to find an owner.
+	/// </summary>
+	/// <remarks>
+	/// Help requests bypass the application's callback, so an inferred
+	/// command's own help option is not considered.
+	/// </remarks>
+	[Test]
+	public void ConstructorExposesHelpWithoutInferringOwner()
+	{
+		CommandOption host = new("h", "host", true);
+		Command connect = new("connect", [host], 0, "Connect to a host");
+		int inferenceCalls = 0;
+
+		// Count calls so the test can detect inference during help.
+		InferCommand infer = (_, _) =>
+		{
+			inferenceCalls++;
+			return connect;
+		};
+		string[] arguments = ["source.pst", "-h", "db1"];
+
+		CommandLineInstance parsed = new([connect], arguments, infer);
+
+		Assert.That(parsed.Command.Name, Is.EqualTo("help"));
+		Assert.That(inferenceCalls, Is.Zero);
+	}
+
+	/// <summary>
 	/// Verifies help matching ignores case when the registered name differs.
 	/// </summary>
 	[Test]

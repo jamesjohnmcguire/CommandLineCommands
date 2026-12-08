@@ -81,28 +81,24 @@ internal sealed class CommandLineProcessor
 		return option;
 	}
 
-	private static bool IsHelpCommand(string[] arguments)
+	private static bool IsHelpFlag(
+		string argument, IList<CommandOption> commandOptions)
 	{
-		bool isHelp = false;
+		string[] helpFlags = ["-?", "-h", "--help"];
+		bool isHelpFlag =
+			helpFlags.Contains(argument, StringComparer.OrdinalIgnoreCase);
 
-		if (arguments != null && arguments.Length > 0)
+		if (isHelpFlag == true)
 		{
-			string command = arguments[0];
+			// A command's own option takes precedence over requesting help.
+			bool isLongFormOption = IsLongFormOption(argument);
+			CommandOption option = GetCommandOption(
+				commandOptions, argument, isLongFormOption);
 
-			if (command.Equals("help", StringComparison.OrdinalIgnoreCase))
-			{
-				isHelp = true;
-			}
-			else
-			{
-				string[] helpCommands = ["-?", "-h", "--help"];
-
-				isHelp = arguments.Any(argument => helpCommands.Contains(
-					argument, StringComparer.OrdinalIgnoreCase));
-			}
+			isHelpFlag = option == null;
 		}
 
-		return isHelp;
+		return isHelpFlag;
 	}
 
 	private static bool IsLongFormOption(string argument)
@@ -195,6 +191,28 @@ internal sealed class CommandLineProcessor
 		return command;
 	}
 
+	private bool IsHelpCommand()
+	{
+		bool isHelp = false;
+		string commandName = arguments[0];
+
+		if (commandName.Equals("help", StringComparison.OrdinalIgnoreCase))
+		{
+			isHelp = true;
+		}
+		else
+		{
+			// Help bypasses inference, so only registered commands own flags.
+			Command definition = GetCommandTemplate(commandName);
+			IList<CommandOption> commandOptions = definition?.Options ?? [];
+
+			isHelp = arguments.Any(
+				argument => IsHelpFlag(argument, commandOptions));
+		}
+
+		return isHelp;
+	}
+
 	private CommandLineResult ProcessInvocation(
 		CommandValidator validator)
 	{
@@ -210,7 +228,7 @@ internal sealed class CommandLineProcessor
 			string commandName = arguments[0];
 			Command command;
 			Command definition;
-			bool isHelp = IsHelpCommand(arguments);
+			bool isHelp = IsHelpCommand();
 			int firstArgumentIndex = 1;
 
 			if (isHelp == true)
