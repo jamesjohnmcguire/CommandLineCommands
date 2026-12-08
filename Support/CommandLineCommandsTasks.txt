@@ -7,8 +7,6 @@ Enhance Documentation
 	Delete entries as they are completed.
 
 	Major Bugs
-		Option and parameter lists
-			Treat null Options and Parameters as empty on Command
 		Command sets
 			Report an unknown command for a null or empty command set
 		Help
@@ -70,6 +68,7 @@ Enhance Documentation
 			The argument triggering inference remains a parameter
 			Parsed options are copies, and definitions are not changed
 			Inference returning a definition gets a copy of it
+			Command.Options and Command.Parameters are never null
 		Set Version 1.6.0 and FileVersion 1.6.0.0, and update the notes
 		Tag and publish
 
@@ -78,6 +77,11 @@ Enhance Documentation
 		Update the Release package reference from 1.5.23
 		Review the UseLog and UsageStatement settings in Program.cs
 		Move the --timeout and --count checks into validators
+
+Deferred
+	Review the multi-target strategy
+		netstandard2.0 limits shared code to its APIs, unless wrapped in #if
+		Keep a modern target, if the library starts using newer .NET APIs
 
 2.0 Candidates
 	Separate command definitions from parsed commands

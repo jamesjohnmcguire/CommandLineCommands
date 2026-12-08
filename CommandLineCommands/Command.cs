@@ -59,23 +59,24 @@ public class Command
 	/// Initializes a new instance of the <see cref="Command"/> class.
 	/// </summary>
 	/// <param name="name">The command name.</param>
-	/// <param name="options">The command options.</param>
-	/// <param name="parameters">The command parameters.</param>
+	/// <param name="options">The command options, or null for none.</param>
+	/// <param name="parameters">The command parameters, or null for
+	/// none.</param>
 	public Command(
 		string name,
 		IList<CommandOption> options,
 		IList<string> parameters)
 		: this(name)
 	{
-		this.options = options;
-		this.parameters = parameters;
+		Options = options;
+		Parameters = parameters;
 	}
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="Command"/> class.
 	/// </summary>
 	/// <param name="name">The command name.</param>
-	/// <param name="options">The command options.</param>
+	/// <param name="options">The command options, or null for none.</param>
 	/// <param name="requiredParameterCount">The command required parameter
 	/// count.</param>
 	/// <param name="description">The command description.</param>
@@ -86,7 +87,7 @@ public class Command
 		string description)
 		: this(name)
 	{
-		this.options = options;
+		Options = options;
 		this.requiredParameterCount = requiredParameterCount;
 		this.description = description;
 	}
@@ -116,11 +117,11 @@ public class Command
 	/// <summary>
 	/// Gets or sets the command options.
 	/// </summary>
-	/// <value>The command options.</value>
+	/// <value>The command options. Setting null stores an empty list.</value>
 	public IList<CommandOption> Options
 	{
 		get { return options; }
-		set { options = value; }
+		set { options = value ?? []; }
 	}
 
 	/// <summary>
@@ -136,11 +137,12 @@ public class Command
 	/// <summary>
 	/// Gets or sets the command parameters.
 	/// </summary>
-	/// <value>The command parameters.</value>
+	/// <value>The command parameters. Setting null stores an empty
+	/// list.</value>
 	public IList<string> Parameters
 	{
 		get { return parameters; }
-		set { parameters = value; }
+		set { parameters = value ?? []; }
 	}
 #pragma warning restore CA2227
 
