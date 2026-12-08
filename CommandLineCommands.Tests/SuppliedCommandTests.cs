@@ -6,6 +6,7 @@
 
 namespace DigitalZenWorks.CommandLine.Commands.Tests;
 
+using System.Collections.Generic;
 using NUnit.Framework;
 
 /// <summary>
@@ -83,6 +84,123 @@ internal sealed class SuppliedCommandTests
 		Assert.That(
 			parsed.Command.Parameters,
 			Is.EqualTo(expectedParameters));
+	}
+
+	/// <summary>
+	/// Verifies the supplied validator runs if the definition has none.
+	/// </summary>
+	[Test]
+	public void ConstructorRunsSuppliedValidator()
+	{
+		Command definition = new("export");
+		Command supplied = new("export");
+		Command validatedCommand = null;
+		supplied.Validator = command =>
+		{
+			validatedCommand = command;
+			return "Supplied rejected.";
+		};
+
+		CommandLineInstance parsed =
+			new([definition], ["first.pst"], (_, _) => supplied);
+
+		Assert.That(parsed.ValidArguments, Is.False);
+		Assert.That(parsed.ErrorMessage, Is.EqualTo("Supplied rejected."));
+		Assert.That(validatedCommand, Is.SameAs(supplied));
+		Assert.That(parsed.Command, Is.SameAs(supplied));
+	}
+
+	/// <summary>
+	/// Verifies the definition's validator takes precedence over the supplied.
+	/// </summary>
+	[Test]
+	public void ConstructorPrefersDefinitionValidator()
+	{
+		Command definition = new("export");
+		definition.Validator = _ => "Definition rejected.";
+		Command supplied = new("export");
+		int suppliedCalls = 0;
+		supplied.Validator = _ =>
+		{
+			suppliedCalls++;
+			return "Supplied rejected.";
+		};
+
+		CommandLineInstance parsed =
+			new([definition], ["first.pst"], (_, _) => supplied);
+
+		Assert.That(parsed.ErrorMessage, Is.EqualTo("Definition rejected."));
+		Assert.That(suppliedCalls, Is.Zero);
+	}
+
+	/// <summary>
+	/// Verifies the instance validator runs after the supplied validator.
+	/// </summary>
+	/// <param name="reject">Whether the supplied validator rejects.</param>
+	[TestCase(false)]
+	[TestCase(true)]
+	public void ConstructorRunsInstanceValidatorAfterSupplied(bool reject)
+	{
+		List<string> calls = [];
+		Command definition = new("export");
+		Command supplied = new("export");
+		supplied.Validator = _ =>
+		{
+			calls.Add("supplied");
+
+			string error = null;
+
+			if (reject == true)
+			{
+				error = "Supplied rejected.";
+			}
+
+			return error;
+		};
+		CommandValidator instanceValidator = _ =>
+		{
+			calls.Add("instance");
+			return null;
+		};
+		string[] expectedCalls = ["supplied", "instance"];
+
+		if (reject == true)
+		{
+			expectedCalls = ["supplied"];
+		}
+
+		CommandLineInstance parsed = new(
+			[definition],
+			["first.pst"],
+			(_, _) => supplied,
+			instanceValidator);
+
+		Assert.That(calls, Is.EqualTo(expectedCalls));
+		Assert.That(parsed.ValidArguments, Is.EqualTo(reject == false));
+	}
+
+	/// <summary>
+	/// Verifies a supplied validator is skipped after a built-in failure.
+	/// </summary>
+	[Test]
+	public void ConstructorSkipsSuppliedValidatorAfterBuiltInFailure()
+	{
+		Command definition = new("export", [], 2, "Export a file");
+		Command supplied = new("export");
+		int suppliedCalls = 0;
+		supplied.Validator = _ =>
+		{
+			suppliedCalls++;
+			return null;
+		};
+
+		CommandLineInstance parsed =
+			new([definition], ["first.pst"], (_, _) => supplied);
+
+		Assert.That(
+			parsed.ErrorMessage,
+			Is.EqualTo("Incorrect amount of parameters."));
+		Assert.That(suppliedCalls, Is.Zero);
 	}
 
 	/// <summary>

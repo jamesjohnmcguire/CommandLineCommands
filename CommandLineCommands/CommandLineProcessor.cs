@@ -289,8 +289,10 @@ internal sealed class CommandLineProcessor
 
 				if (result.IsValid == true && command.Name != "help")
 				{
+					CommandValidator commandValidator =
+						definition.Validator ?? command.Validator;
 					string errorMessage = ValidateCommand(
-						command, definition?.Validator, validator);
+						command, commandValidator, validator);
 
 					if (errorMessage != null)
 					{

@@ -8,7 +8,6 @@ Enhance Documentation
 
 	Major Bugs
 		Inference
-			Run the definition's validator, else the supplied command's
 			Stop null or fixed-size lists on a supplied command from throwing
 			Document that a supplied command is modified, and accumulates if reused
 		Options

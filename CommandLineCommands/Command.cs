@@ -153,7 +153,9 @@ public class Command
 	/// <value>The validator, or null to use built-in checks only.</value>
 	/// <remarks>
 	/// Set this on a registered definition before parsing. The callback runs
-	/// after built-in checks succeed and is skipped for help requests.
+	/// after built-in checks succeed and is skipped for help requests. An
+	/// inference callback's command uses its own validator only if the
+	/// registered definition of the same name has none.
 	/// </remarks>
 	[JsonIgnore]
 	public CommandValidator? Validator { get; set; }
