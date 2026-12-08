@@ -1,2 +1,92 @@
 Document Example - Email.ToolKit
 Enhance Documentation
+
+1.6.0 Release Plan
+	One aspect per iteration, reviewed and committed before the next starts.
+	Fixes that span several layers get separate commits.
+	Delete entries as they are completed.
+
+	Infrastructure
+		Add build.sh, matching build.cmd
+		Update dotnet.yml and its documentation for .NET 11
+		Validate the package against the 1.5.23 baseline
+		Run the tests on net472 and an LTS target, in addition to net11.0
+
+	Major Bugs
+		Option and parameter lists
+			Treat null Options and Parameters as empty on Command
+		Command sets
+			Report an unknown command for a null or empty command set
+		Help
+			Stop crashing when help is not registered
+			Return valid help for a help flag after a command
+			Let a command's own -h, -? or --help option take precedence
+				Review this decision again later
+		Inference
+			Accept options on an inferred, unregistered command
+			Enforce the definition's ParameterCount on a supplied command
+			Run the definition's validator, else the supplied command's
+			Stop null or fixed-size lists on a supplied command from throwing
+			Document that a supplied command is modified, and accumulates if reused
+		Options
+			Restore last value wins for repeated options
+		Validators
+			Report a generic message when a validator returns an empty string
+		Help output crashes
+			Handle a null Description
+			Handle a null LongName
+			Handle a null Name
+
+	Design Improvements
+		Make CommandLineInstance.UseLog and CommandLineArguments.UseLog work
+			Release note: help is lost if there is no logging adapter
+		Show UsageStatement in the help output
+		Document or obsolete the CommandLineInstance.InferCommand setter
+		Document or obsolete CommandOption.ArgumentIndex and CommandColumn
+		Add the -- end of options marker
+		Add a Command constructor taking parameter labels, count and description
+		Document that parsing runs in the constructor, and validators may throw
+
+	Other Bugs
+		Align help continuation lines
+		Stop HelpHeaderText from changing the column widths
+		Omit the blank header lines for a null title
+		Format options with no short name
+		Align multiple character short names
+		Keep HelpText and CommandsInformation consistent after list changes
+		Report a missing option value, instead of an unknown option
+		Name the command in the unknown command message
+		Decide whether to tighten --t and ---timeout matching
+		Include the file name in the JsonFromFile exception
+		Use the help result, not the name, to skip validators
+
+	Code Cleanup
+		Use an ordinal StartsWith in IsOption, to resolve CA1307
+		Remove the unreachable options assignment in the Command constructor
+		Annotate the HelpManager title as nullable
+		Reword the Command() obsolete message, as JSON loading depends on it
+		Correct the casing of Newtonsoft.Json in the project file
+		Correct the XML documentation typos
+		Raise CommandsSet test coverage and replace SanityTest
+
+	Release
+		Document validators and inference in the README
+		Update the .NET version references in the README
+		Add release notes, including the behavior changes since 1.5.23
+			Registered command names bypass inference
+			The argument triggering inference remains a parameter
+			Parsed options are copies, and definitions are not changed
+			Inference returning a definition gets a copy of it
+		Set Version 1.6.0 and FileVersion 1.6.0.0, and update the notes
+		Tag and publish
+
+	Email.ToolKit, after 1.6.0 is published
+		Fix list-top-senders --count, which does not require a parameter
+		Update the Release package reference from 1.5.23
+		Review the UseLog and UsageStatement settings in Program.cs
+		Move the --timeout and --count checks into validators
+
+2.0 Candidates
+	Separate command definitions from parsed commands
+	Add a parse factory, instead of parsing in the constructor
+	Remove the Common.Logging and Newtonsoft.Json dependencies
