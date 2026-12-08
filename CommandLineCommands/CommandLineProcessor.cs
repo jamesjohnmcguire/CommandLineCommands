@@ -311,7 +311,6 @@ internal sealed class CommandLineProcessor
 		bool isHelp)
 	{
 		CommandLineResult result = null;
-		int parameterCount = 0;
 
 		for (int index = firstArgumentIndex; index < arguments.Length; index++)
 		{
@@ -336,13 +335,21 @@ internal sealed class CommandLineProcessor
 			else
 			{
 				command.Parameters.Add(argument);
-				parameterCount++;
 			}
 		}
 
 		if (result == null)
 		{
-			if (parameterCount < command.ParameterCount)
+			int requiredCount = command.ParameterCount;
+
+			// Help is answered, however the help command is defined.
+			if (isHelp == false)
+			{
+				requiredCount =
+					Math.Max(requiredCount, definition.ParameterCount);
+			}
+
+			if (command.Parameters.Count < requiredCount)
 			{
 				result = CommandLineResult.Failure(
 					command, "Incorrect amount of parameters.");
