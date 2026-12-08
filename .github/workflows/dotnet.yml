@@ -35,10 +35,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Set up .NET 11
+      - name: Set up .NET 10 and 11
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '11.0.x'
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - name: Restore dependencies
         run: dotnet restore CommandLineCommands.slnx -p:Configuration=Debug
@@ -49,9 +51,9 @@ jobs:
       - name: Test
         run: dotnet test CommandLineCommands.slnx -c Debug --no-build --no-restore --verbosity normal
 
-      - name: Validate package API
-        working-directory: CommandLineCommands
-        run: dotnet pack -c Release --output ../artifacts -p:GeneratePackageOnBuild=false
+      # Building the Release package also validates its public API.
+      - name: Test Release build on all test frameworks
+        run: dotnet test CommandLineCommands.slnx -c Release --verbosity normal
 
   publish:
     needs: build

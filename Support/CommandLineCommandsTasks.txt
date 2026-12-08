@@ -6,9 +6,6 @@ Enhance Documentation
 	Fixes that span several layers get separate commits.
 	Delete entries as they are completed.
 
-	Infrastructure
-		Run the tests on net472 and an LTS target, in addition to net11.0
-
 	Major Bugs
 		Option and parameter lists
 			Treat null Options and Parameters as empty on Command

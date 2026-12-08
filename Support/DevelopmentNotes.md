@@ -31,6 +31,12 @@ dotnet build CommandLineCommands.slnx --configuration Release
 
 This also generates a NuGet package under `CommandLineCommands/bin/Release/`.
 
+To run the tests on .NET Framework 4.7.2, .NET 10, and .NET 11, which requires the .NET 10 runtime:
+
+```shell
+dotnet test CommandLineCommands.slnx --configuration Release
+```
+
 ## Test style
 
 Use separate assignments and explicit conditionals when a combined expression or callback is hard to read. Group setup, actions, and assertions with blank lines. Put the arguments of longer assertions on separate lines. Use XML remarks to explain a test's purpose and approach when it needs context. Add a short comment where a callback or setup choice has a purpose that is hard to infer from the code. Address clear analyzer warnings in the code touched by the change.
@@ -117,8 +123,7 @@ policy must identify repository owner `jamesjohnmcguire`, repository
 `CommandLineCommands`, and workflow `dotnet.yml`. No GitHub environment is
 configured.
 
-The workflow uses Windows runners to build the .NET Framework 4.7.2 target and
-.NET 11 for the Debug test suite.
+The workflow uses Windows runners to build the .NET Framework 4.7.2 target. It runs the Debug test suite on .NET 11, and the Release test suite on .NET Framework 4.7.2, .NET 10, and .NET 11.
 
 Only the publishing job requests `id-token: write`. It exchanges the GitHub OIDC
 token for a temporary NuGet API key immediately before pushing the package. No
