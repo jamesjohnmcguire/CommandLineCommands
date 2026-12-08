@@ -216,7 +216,9 @@ internal sealed class CommandLineProcessor
 			if (isHelp == true)
 			{
 				command = new("help");
-				definition = GetCommandTemplate(command.Name);
+
+				// Help is available without being registered, with no options.
+				definition = GetCommandTemplate(command.Name) ?? command;
 			}
 			else
 			{

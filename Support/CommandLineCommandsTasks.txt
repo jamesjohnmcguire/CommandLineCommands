@@ -8,7 +8,6 @@ Enhance Documentation
 
 	Major Bugs
 		Help
-			Stop crashing when help is not registered
 			Return valid help for a help flag after a command
 			Let a command's own -h, -? or --help option take precedence
 				Review this decision again later
