@@ -54,6 +54,19 @@ internal sealed class CommandLineProcessor
 			commandName, options, definition.ParameterCount, definition.Description);
 	}
 
+	private static Command CreateParsedUnregisteredCommand(Command supplied)
+	{
+		Command command = CreateParsedCommand(supplied.Name, supplied);
+
+		// Without a definition holding labels, these are prefilled values.
+		foreach (string parameter in supplied.Parameters)
+		{
+			command.Parameters.Add(parameter);
+		}
+
+		return command;
+	}
+
 	private static CommandOption GetCommandOption(
 		IList<CommandOption> options,
 		string optionName,
@@ -249,6 +262,13 @@ internal sealed class CommandLineProcessor
 					{
 						definition = GetCommandTemplate(command.Name);
 						firstArgumentIndex = 0;
+
+						// An unregistered command is its own definition.
+						if (definition == null)
+						{
+							definition = command;
+							command = CreateParsedUnregisteredCommand(command);
+						}
 					}
 				}
 
