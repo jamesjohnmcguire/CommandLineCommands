@@ -204,9 +204,9 @@ public class CommandLineInstance
 		string[] arguments,
 		CommandValidator validator = null)
 	{
-		this.commands = commands;
+		this.commands = commands ?? new CommandsSet();
 
 		processingResult = CommandLineProcessor.Process(
-			commands, arguments, inferCommand, validator);
+			this.commands, arguments, inferCommand, validator);
 	}
 }

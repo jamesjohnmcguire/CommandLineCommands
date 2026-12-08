@@ -7,8 +7,6 @@ Enhance Documentation
 	Delete entries as they are completed.
 
 	Major Bugs
-		Command sets
-			Report an unknown command for a null or empty command set
 		Help
 			Stop crashing when help is not registered
 			Return valid help for a help flag after a command
@@ -50,6 +48,8 @@ Enhance Documentation
 		Name the command in the unknown command message
 		Decide whether to tighten --t and ---timeout matching
 		Include the file name in the JsonFromFile exception
+		Handle a null entry in the command list
+		Handle a null entry in the arguments
 		Use the help result, not the name, to skip validators
 
 	Code Cleanup
@@ -69,6 +69,7 @@ Enhance Documentation
 			Parsed options are copies, and definitions are not changed
 			Inference returning a definition gets a copy of it
 			Command.Options and Command.Parameters are never null
+			CommandsSet.Commands is never null
 		Set Version 1.6.0 and FileVersion 1.6.0.0, and update the notes
 		Tag and publish
 

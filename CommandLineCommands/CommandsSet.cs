@@ -20,7 +20,7 @@ public class CommandsSet
 	private static readonly ILog Log = LogManager.GetLogger(
 		System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-	private IList<Command> commands;
+	private IList<Command> commands = [];
 	private bool useLog;
 
 	/// <summary>
@@ -35,10 +35,11 @@ public class CommandsSet
 	/// Initializes a new instance of the
 	/// <see cref="CommandsSet"/> class.
 	/// </summary>
-	/// <param name="commands">A list of valid commands.</param>
+	/// <param name="commands">A list of valid commands, or null for
+	/// none.</param>
 	public CommandsSet(IList<Command> commands)
 	{
-		this.commands = commands;
+		this.commands = commands ?? [];
 	}
 
 	/// <summary>
@@ -51,13 +52,13 @@ public class CommandsSet
 	{
 		IList<Command> commands =
 			JsonConvert.DeserializeObject<IList<Command>>(commandsJson);
-		this.commands = commands;
+		this.commands = commands ?? [];
 	}
 
 	/// <summary>
 	/// Gets the list of commands.
 	/// </summary>
-	/// <value>The list of commands.</value>
+	/// <value>The list of commands, which is never null.</value>
 	public IList<Command> Commands { get => commands; }
 
 	/// <summary>
@@ -96,7 +97,7 @@ public class CommandsSet
 			string jsonText = File.ReadAllText(filePath);
 
 			commands =
-				JsonConvert.DeserializeObject<IList<Command>>(jsonText);
+				JsonConvert.DeserializeObject<IList<Command>>(jsonText) ?? [];
 			this.commands = commands;
 		}
 		else
