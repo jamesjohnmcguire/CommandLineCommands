@@ -247,7 +247,7 @@ internal sealed class CommandLineProcessor
 			else
 			{
 				result = ProcessCommandArguments(
-					command, definition, firstArgumentIndex);
+					command, definition, firstArgumentIndex, isHelp);
 
 				if (result.IsValid == true && command.Name != "help")
 				{
@@ -267,7 +267,10 @@ internal sealed class CommandLineProcessor
 	}
 
 	private CommandLineResult ProcessCommandArguments(
-		Command command, Command definition, int firstArgumentIndex)
+		Command command,
+		Command definition,
+		int firstArgumentIndex,
+		bool isHelp)
 	{
 		CommandLineResult result = null;
 		int parameterCount = 0;
@@ -280,7 +283,9 @@ internal sealed class CommandLineProcessor
 			{
 				bool optionAdded = TryAddOption(
 					argument, command, definition, ref index);
-				if (optionAdded == false)
+
+				// A request for help is answered, whatever else it includes.
+				if (optionAdded == false && isHelp == false)
 				{
 					string errorMessage = string.Format(
 						CultureInfo.InvariantCulture,

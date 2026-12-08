@@ -8,7 +8,6 @@ Enhance Documentation
 
 	Major Bugs
 		Help
-			Return valid help for a help flag after a command
 			Let a command's own -h, -? or --help option take precedence
 				Review this decision again later
 		Inference
@@ -69,6 +68,8 @@ Enhance Documentation
 			Inference returning a definition gets a copy of it
 			Command.Options and Command.Parameters are never null
 			CommandsSet.Commands is never null
+			A help flag after a command is valid help, instead of an error
+			Help requests ignore options they cannot parse
 		Set Version 1.6.0 and FileVersion 1.6.0.0, and update the notes
 		Tag and publish
 
