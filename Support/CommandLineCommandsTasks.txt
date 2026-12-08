@@ -7,8 +7,6 @@ Enhance Documentation
 	Delete entries as they are completed.
 
 	Infrastructure
-		Add build.sh, matching build.cmd
-		Update dotnet.yml and its documentation for .NET 11
 		Validate the package against the 1.5.23 baseline
 		Run the tests on net472 and an LTS target, in addition to net11.0
 
@@ -71,7 +69,6 @@ Enhance Documentation
 
 	Release
 		Document validators and inference in the README
-		Update the .NET version references in the README
 		Add release notes, including the behavior changes since 1.5.23
 			Registered command names bypass inference
 			The argument triggering inference remains a parameter
