@@ -16,6 +16,11 @@ end_of_line = crlf
 [*.{cmd,bat,sh,ps1,yml,yaml}]
 max_line_length = off
 
+# YAML does not allow tabs for indentation.
+[*.{yml,yaml}]
+indent_size = 2
+indent_style = space
+
 [*.cs]
 # Keep the existing C# style preferences in standalone builds.
 # Explicit this qualification is not required.
