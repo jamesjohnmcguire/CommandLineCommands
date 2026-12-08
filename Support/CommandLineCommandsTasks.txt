@@ -7,7 +7,6 @@ Enhance Documentation
 	Delete entries as they are completed.
 
 	Infrastructure
-		Validate the package against the 1.5.23 baseline
 		Run the tests on net472 and an LTS target, in addition to net11.0
 
 	Major Bugs

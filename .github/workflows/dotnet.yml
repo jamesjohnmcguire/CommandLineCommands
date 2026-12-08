@@ -49,6 +49,10 @@ jobs:
       - name: Test
         run: dotnet test CommandLineCommands.slnx -c Debug --no-build --no-restore --verbosity normal
 
+      - name: Validate package API
+        working-directory: CommandLineCommands
+        run: dotnet pack -c Release --output ../artifacts -p:GeneratePackageOnBuild=false
+
   publish:
     needs: build
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish

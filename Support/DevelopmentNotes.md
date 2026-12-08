@@ -51,6 +51,8 @@ This release continues the third-segment build sequence: `1.5.22` becomes
 `Version` and `FileVersion` for each release. Plan an assembly version change
 for a breaking major release.
 
+Release builds compare the public API with the published package named by `PackageValidationBaselineVersion`, and fail on a breaking change. Debug builds skip this check, as they only target one framework. It compares API signatures, not behavior. After publishing a release, set the baseline to that version.
+
 ## Version tags
 
 Pushes to `main`, pull requests targeting `main`, and version tags trigger
