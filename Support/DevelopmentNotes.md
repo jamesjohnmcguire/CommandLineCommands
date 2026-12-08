@@ -116,7 +116,7 @@ policy must identify repository owner `jamesjohnmcguire`, repository
 configured.
 
 The workflow uses Windows runners to build the .NET Framework 4.7.2 target and
-.NET 10 for the Debug test suite.
+.NET 11 for the Debug test suite.
 
 Only the publishing job requests `id-token: write`. It exchanges the GitHub OIDC
 token for a temporary NuGet API key immediately before pushing the package. No

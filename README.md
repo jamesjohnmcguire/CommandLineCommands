@@ -142,13 +142,13 @@ or its positional arguments. See the XML documentation in the
 ## Target frameworks
 
 The current Release configuration targets .NET Standard 2.0, .NET Framework
-4.7.2, and .NET 5, 6, 7, 8, 9, and 10. Debug builds target .NET 10 only.
+4.7.2, and .NET 5, 6, 7, 8, 9, 10, and 11. Debug builds target .NET 11 only.
 See the [package page][nuget] for a published version's frameworks and
 its dependencies.
 
 ## Build and test
 
-Install the .NET 10 SDK, then clone and build the repository:
+Install the .NET 11 SDK, then clone and build the repository:
 
 ```shell
 git clone https://github.com/jamesjohnmcguire/CommandLineCommands.git
