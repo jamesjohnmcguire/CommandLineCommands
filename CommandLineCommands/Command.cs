@@ -187,12 +187,13 @@ public class Command
 	/// </summary>
 	/// <param name="shortName">The short name to search for.</param>
 	/// <param name="longName">The long name to search for.</param>
-	/// <returns>The found option, if it exists.</returns>
+	/// <returns>The found option, if it exists. If the option was given more
+	/// than once, the last occurrence is returned.</returns>
 	public CommandOption GetOption(string shortName, string longName)
 	{
 		List<CommandOption> optionsList = [.. options];
 
-		CommandOption option = optionsList.Find(option =>
+		CommandOption option = optionsList.FindLast(option =>
 			(option.ShortName != null &&
 			option.ShortName.Equals(shortName, StringComparison.Ordinal)) ||
 			(option.LongName != null &&

@@ -6,9 +6,11 @@ Enhance Documentation
 	Fixes that span several layers get separate commits.
 	Delete entries as they are completed.
 
+	Infrastructure
+		Stop Debug and Release overwriting each other's project.assets.json
+			A Release build can fail, or pack a package with no dependencies
+
 	Major Bugs
-		Options
-			Restore last value wins for repeated options
 		Validators
 			Report a generic message when a validator returns an empty string
 		Help output crashes
@@ -19,6 +21,7 @@ Enhance Documentation
 	Design Improvements
 		Document the validation order in the XML documentation
 		Pin ParameterCount 0 with a validator as the way to replace the count check
+		Test a real validator, modelled on the Email.ToolKit --timeout rules
 		Make CommandLineInstance.UseLog and CommandLineArguments.UseLog work
 			Release note: help is lost if there is no logging adapter
 		Show UsageStatement in the help output
@@ -59,6 +62,7 @@ Enhance Documentation
 	Release
 		Document validators and inference in the README
 			Add a validation order section, with the ParameterCount 0 override
+			Use --timeout as the worked validator example
 		Add release notes, including the behavior changes since 1.5.23
 			Registered command names bypass inference
 			The argument triggering inference remains a parameter
@@ -72,6 +76,7 @@ Enhance Documentation
 			An unregistered inferred command is copied, as its own definition
 			A supplied command must meet the definition's ParameterCount
 			Prefilled parameters count toward the required parameter count
+			Repeated options keep their own values, instead of sharing the last
 		Set Version 1.6.0 and FileVersion 1.6.0.0, and update the notes
 		Tag and publish
 
