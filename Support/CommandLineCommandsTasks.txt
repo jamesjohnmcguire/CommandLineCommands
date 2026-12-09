@@ -7,8 +7,6 @@ Enhance Documentation
 	Delete entries as they are completed.
 
 	Design Improvements
-		Make CommandLineInstance.UseLog and CommandLineArguments.UseLog work
-			Release note: help is lost if there is no logging adapter
 		Show UsageStatement in the help output
 		Document or obsolete the CommandLineInstance.InferCommand setter
 		Document or obsolete CommandOption.ArgumentIndex and CommandColumn
@@ -41,21 +39,6 @@ Enhance Documentation
 		Raise CommandsSet test coverage and replace SanityTest
 
 	Release
-		Add release notes, including the behavior changes since 1.5.23
-			Registered command names bypass inference
-			The argument triggering inference remains a parameter
-			Parsed options are copies, and definitions are not changed
-			Inference returning a definition gets a copy of it
-			Command.Options and Command.Parameters are never null
-			CommandsSet.Commands is never null
-			A help flag after a command is valid help, instead of an error
-			Help requests ignore options they cannot parse
-			A registered command's own -h, -? or --help option is no longer help
-			An unregistered inferred command is copied, as its own definition
-			A supplied command must meet the definition's ParameterCount
-			Prefilled parameters count toward the required parameter count
-			Repeated options keep their own values, instead of sharing the last
-			A known option missing its value has its own error message
 		Set Version 1.6.0 and FileVersion 1.6.0.0, and update the notes
 		Tag and publish
 
