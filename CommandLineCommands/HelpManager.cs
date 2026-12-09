@@ -120,6 +120,37 @@ public class HelpManager
 		return lineParameter;
 	}
 
+	private static string GetOptionText(CommandOption option)
+	{
+		bool hasShortName = !string.IsNullOrEmpty(option.ShortName);
+		bool hasLongName = !string.IsNullOrEmpty(option.LongName);
+		string optionText = string.Empty;
+
+		if (hasShortName == true && hasLongName == true)
+		{
+			optionText = string.Format(
+				CultureInfo.InvariantCulture,
+				"-{0}, --{1}",
+				option.ShortName,
+				option.LongName);
+		}
+		else if (hasShortName == true)
+		{
+			optionText = "-" + option.ShortName;
+		}
+		else if (hasLongName == true)
+		{
+			optionText = "--" + option.LongName;
+		}
+
+		if (option.RequiresParameter == true)
+		{
+			optionText += " <option>";
+		}
+
+		return optionText;
+	}
+
 	private static string PadColumn(string column, int columnLength)
 	{
 		int paddingLength =
@@ -206,16 +237,7 @@ public class HelpManager
 
 		CommandOption option = command.Options[optionIndex];
 
-		string optionMessage = string.Format(
-			CultureInfo.InvariantCulture,
-			"-{0}, --{1}",
-			option.ShortName,
-			option.LongName);
-
-		if (option.RequiresParameter == true)
-		{
-			optionMessage += " <option>";
-		}
+		string optionMessage = GetOptionText(option);
 
 		if (command.Parameters.Count > 0 && parametersColumnLength > 0)
 		{
@@ -388,16 +410,11 @@ public class HelpManager
 		{
 			foreach (CommandOption option in command.Options)
 			{
-				string optionName = option.LongName;
+				string optionText = GetOptionText(option);
 
-				// Add 6, for additional formatting and short name.
-				int actualOptionLength = optionName.Length + 6;
-
-				if (option.RequiresParameter == true)
-				{
-					// Add 9, for <option> text.
-					actualOptionLength += 9;
-				}
+				// The column is at least as wide as its header.
+				int actualOptionLength =
+					Math.Max(optionText.Length, "Options".Length);
 
 				optionsColumnLength =
 					Math.Max(actualOptionLength, optionsColumnLength);

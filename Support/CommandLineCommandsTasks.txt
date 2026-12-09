@@ -8,7 +8,6 @@ Enhance Documentation
 
 	Major Bugs
 		Help output crashes
-			Handle a null LongName
 			Handle a null Name
 
 	Design Improvements
@@ -32,8 +31,6 @@ Enhance Documentation
 		Align help continuation lines
 		Stop HelpHeaderText from changing the column widths
 		Omit the blank header lines for a null title
-		Format options with no short name
-		Align multiple character short names
 		Keep HelpText and CommandsInformation consistent after list changes
 		Report a missing option value, instead of an unknown option
 		Name the command in the unknown command message
