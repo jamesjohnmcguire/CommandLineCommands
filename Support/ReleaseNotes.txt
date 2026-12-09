@@ -1,0 +1,92 @@
+Release 1.6.0
+
+Validators
+- Add the CommandValidator delegate. A validator receives the parsed command,
+  and returns null to accept it, or an error message to reject it. A blank
+  message also rejects it, and is reported as a generic message.
+- Add Command.Validator, for rules belonging to one command.
+- Add CommandLineInstance constructors taking a validator, for rules applying
+  to every command.
+- Validators run after the built-in checks succeed, and not for help requests.
+  See Validation order in the README.
+
+Compatibility
+- No public APIs are removed or changed. Package validation against 1.5.23
+  now runs in Release builds.
+- Add a .NET 11 target. The other targets and the dependencies are unchanged.
+- Behavior changes are listed below. Those under Help requests and Inference
+  are the most likely to need attention when upgrading.
+
+Help requests
+- A help flag after a command, such as export --help, is now valid help. It
+  was an error, or an exception if no help command was registered. Check for
+  help before reading a command's parameters, as the required parameter count
+  does not apply to help.
+- Help requests now ignore options they cannot parse, such as help --unknown.
+  These were errors.
+- A registered command's own -h, -? or --help option now works, such as -h for
+  --host. It was treated as a help request. Inferred commands do not get this,
+  as help requests bypass inference.
+- Help no longer needs to be registered in order to use it with other
+  arguments.
+
+Inference
+- Registered command names now bypass inference. The callback ran first, and
+  could replace a named command.
+- The argument that triggers inference now remains a parameter. It was
+  dropped, so a callback compensating for this may now see it twice, and a
+  required parameter count may need adjusting.
+- A registered definition returned by the callback is now parsed into a copy.
+  It was modified, and returned as the active command.
+- A command whose name is not registered is now treated as its own definition,
+  and parsed into a copy. Its options and validator now apply, and it is no
+  longer the same object, so a Command subclass is not preserved.
+- A new command with a registered name must now meet the definition's
+  ParameterCount, and values it already holds count toward the requirement.
+  It is still the active command, and receives the parsed values, so return a
+  new instance for each parse. Fixed-size and read-only lists are replaced
+  with copies before values are added.
+
+Parsing
+- Parsed options are now copies, so a parse no longer changes the definitions.
+  Read values from CommandLineInstance.Command, instead of the CommandOption
+  objects used to define the command. A CommandOption subclass is not
+  preserved.
+- Each occurrence of a repeated option now keeps its own value. They shared
+  the last value. GetOption still returns the last one.
+- A known option without its value now reports "Option --timeout requires a
+  value." instead of "Unknown option:--timeout." Update any code comparing this
+  text. As before, the next argument is not taken as the value if it starts
+  with a dash.
+- Command.Options, Command.Parameters, and CommandsSet.Commands are now never
+  null. Setting them to null stores an empty list, and JsonFromFile returns an
+  empty list for a JSON null value. Code testing for null should test for an
+  empty list instead.
+
+Logging
+- CommandLineInstance.UseLog and CommandLineArguments.UseLog now work. They
+  were ignored, so help always went to the console unless set on CommandsSet.
+  Remove the setting if help should stay on the console. It applies to the
+  instance's CommandsSet, and so to other instances sharing that set.
+- Help now goes to the console if the log would discard it, such as when
+  logging is not configured or Info is disabled. It was lost.
+- Logging configured after CommandsSet is first used now applies.
+
+Fixes
+- Report an unknown command or option, instead of throwing an exception, for:
+  - A command defined with null options, including in JSON.
+  - A null or empty command list, a null CommandsSet, or a JSON null value.
+  - A command supplied by inference with an unregistered name.
+- GetOption and DoesOptionExist no longer throw an exception for a command
+  defined with null options.
+- Option detection no longer treats a value as an option if it starts with an
+  invisible character followed by a dash. This affected the .NET Framework 4.7.2
+  and .NET Standard 2.0 targets.
+
+Help output
+- Stop throwing an exception for a command with no name, description, or
+  parameter list, or an option with no long name. A command with no name is
+  shown with a blank name.
+- Show only the names an option has, such as -v or --alpha, instead of
+  -, --alpha.
+- Align columns for short option names of more than one character.
