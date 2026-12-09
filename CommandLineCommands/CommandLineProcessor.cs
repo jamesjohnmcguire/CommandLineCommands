@@ -143,8 +143,8 @@ internal sealed class CommandLineProcessor
 	{
 		bool isOption = false;
 
-#if NETCOREAPP2_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
-		if (argument.StartsWith('-'))
+#if NET5_0_OR_GREATER
+		if (argument.StartsWith('-', StringComparison.InvariantCulture))
 #else
 		if (argument.StartsWith("-"))
 #endif
