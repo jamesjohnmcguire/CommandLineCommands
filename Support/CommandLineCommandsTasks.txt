@@ -14,8 +14,8 @@ Enhance Documentation
 		Document or obsolete CommandOption.ArgumentIndex and CommandColumn
 		Add the -- end of options marker
 			Help detection must stop at the marker, as git status -- -h does
-		Allow a required option value to start with a dash, as git commit -m -h does
-			This would also allow --offset -5, but changes --timeout --verbose
+		Accept a negative number as a required option value, such as --offset -5
+			Other dash values stay options: --encoding --dry-run is two options
 		Add a Command constructor taking parameter labels, count and description
 
 	Other Bugs
@@ -24,7 +24,6 @@ Enhance Documentation
 		Stop HelpHeaderText from changing the column widths
 		Omit the blank header lines for a null title
 		Keep HelpText and CommandsInformation consistent after list changes
-		Report a missing option value, instead of an unknown option
 		Name the command in the unknown command message
 		Decide whether to tighten --t and ---timeout matching
 		Include the file name in the JsonFromFile exception
@@ -59,14 +58,14 @@ Enhance Documentation
 			A supplied command must meet the definition's ParameterCount
 			Prefilled parameters count toward the required parameter count
 			Repeated options keep their own values, instead of sharing the last
+			A known option missing its value has its own error message
 		Set Version 1.6.0 and FileVersion 1.6.0.0, and update the notes
 		Tag and publish
 
 	Email.ToolKit, after 1.6.0 is published
-		Fix list-top-senders --count, which does not require a parameter
 		Update the Release package reference from 1.5.23
+			The Release build needs this, as it now uses validators
 		Review the UseLog and UsageStatement settings in Program.cs
-		Move the --timeout and --count checks into validators
 
 Deferred
 	Stop Debug and Release sharing project.assets.json

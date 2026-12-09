@@ -189,7 +189,7 @@ internal sealed class CommandLineParsingTests
 	/// <param name="expectedError">The built-in parser error.</param>
 	[TestCase("export", null, "Incorrect amount of parameters.")]
 	[TestCase("export", "--unknown", "Unknown option:--unknown.")]
-	[TestCase("export", "--timeout", "Unknown option:--timeout.")]
+	[TestCase("export", "--timeout", "Option --timeout requires a value.")]
 	public void ConstructorReportsBuiltInError(
 		string command, string extra, string expectedError)
 	{
@@ -231,6 +231,59 @@ internal sealed class CommandLineParsingTests
 		Assert.That(
 			parsed.Command.Parameters,
 			Is.EqualTo(expectedParameters));
+	}
+
+	/// <summary>
+	/// Verifies a known option missing its value is reported as such.
+	/// </summary>
+	/// <remarks>
+	/// The next option stays a separate option, rather than becoming a value.
+	/// </remarks>
+	/// <param name="option">The option, in the form the user gave it.</param>
+	/// <param name="next">The next argument, if any.</param>
+	[TestCase("--timeout", null)]
+	[TestCase("-t", null)]
+	[TestCase("--timeout", "--verbose")]
+	[TestCase("-t", "-v")]
+	[TestCase("--timeout", "--unknown")]
+	public void ConstructorReportsMissingOptionValue(string option, string next)
+	{
+		CommandOption timeout = new("t", "timeout", true);
+		CommandOption verbose = new("v", "verbose");
+		Command definition = new(
+			"export", [timeout, verbose], 0, "Export a file");
+		string[] arguments = ["export", option];
+
+		if (next != null)
+		{
+			arguments = ["export", option, next];
+		}
+
+		string expected = "Option " + option + " requires a value.";
+
+		CommandLineInstance parsed = new([definition], arguments);
+
+		Assert.That(parsed.ValidArguments, Is.False);
+		Assert.That(parsed.ErrorMessage, Is.EqualTo(expected));
+		Assert.That(parsed.Command.Options, Is.Empty);
+	}
+
+	/// <summary>
+	/// Verifies an option the command does not define is still unknown.
+	/// </summary>
+	[Test]
+	public void ConstructorReportsUnknownOptionWithFollowingValue()
+	{
+		CommandOption timeout = new("t", "timeout", true);
+		Command definition = new("export", [timeout], 0, "Export a file");
+		string[] arguments = ["export", "--unknown", "30"];
+
+		CommandLineInstance parsed = new([definition], arguments);
+
+		Assert.That(parsed.ValidArguments, Is.False);
+		Assert.That(
+			parsed.ErrorMessage,
+			Is.EqualTo("Unknown option:--unknown."));
 	}
 
 	/// <summary>

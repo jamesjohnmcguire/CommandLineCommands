@@ -83,7 +83,7 @@ internal sealed class TimeoutValidationTests
 		Assert.That(parsed.ValidArguments, Is.False);
 		Assert.That(
 			parsed.ErrorMessage,
-			Is.EqualTo("Unknown option:--timeout."));
+			Is.EqualTo("Option --timeout requires a value."));
 	}
 
 	/// <summary>

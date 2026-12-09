@@ -107,6 +107,26 @@ internal sealed class CommandLineProcessor
 		return option;
 	}
 
+	private static string GetOptionErrorMessage(
+		string argument, IList<CommandOption> options)
+	{
+		bool isLongFormOption = IsLongFormOption(argument);
+		CommandOption option =
+			GetCommandOption(options, argument, isLongFormOption);
+		string format = "Unknown option:{0}.";
+
+		if (option != null)
+		{
+			// A known option only fails to parse when its value is missing.
+			format = "Option {0} requires a value.";
+		}
+
+		string errorMessage = string.Format(
+			CultureInfo.InvariantCulture, format, argument);
+
+		return errorMessage;
+	}
+
 	private static bool IsHelpFlag(
 		string argument, IList<CommandOption> commandOptions)
 	{
@@ -347,10 +367,8 @@ internal sealed class CommandLineProcessor
 				// A request for help is answered, whatever else it includes.
 				if (optionAdded == false && isHelp == false)
 				{
-					string errorMessage = string.Format(
-						CultureInfo.InvariantCulture,
-						"Unknown option:{0}.",
-						argument);
+					string errorMessage =
+						GetOptionErrorMessage(argument, definition.Options);
 					result = CommandLineResult.Failure(command, errorMessage);
 					break;
 				}
