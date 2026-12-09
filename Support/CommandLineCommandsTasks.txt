@@ -7,8 +7,6 @@ Enhance Documentation
 	Delete entries as they are completed.
 
 	Design Improvements
-		Document the validation order in the XML documentation
-		Pin ParameterCount 0 with a validator as the way to replace the count check
 		Test a real validator, modelled on the Email.ToolKit --timeout rules
 		Make CommandLineInstance.UseLog and CommandLineArguments.UseLog work
 			Release note: help is lost if there is no logging adapter
@@ -20,7 +18,6 @@ Enhance Documentation
 		Allow a required option value to start with a dash, as git commit -m -h does
 			This would also allow --offset -5, but changes --timeout --verbose
 		Add a Command constructor taking parameter labels, count and description
-		Document that parsing runs in the constructor, and validators may throw
 
 	Other Bugs
 		Show help for a lone command-owned help flag, as git grep -h does

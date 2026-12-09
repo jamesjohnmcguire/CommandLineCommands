@@ -6,6 +6,8 @@
 
 namespace DigitalZenWorks.CommandLine.Commands.Tests;
 
+using System;
+using System.Collections.Generic;
 using Newtonsoft.Json;
 using NUnit.Framework;
 
@@ -71,6 +73,106 @@ internal sealed class CommandValidationTests
 		Assert.That(parsed.ValidArguments, Is.False);
 		Assert.That(parsed.ErrorMessage, Is.EqualTo(errorMessage));
 		Assert.That(parsed.Command.Name, Is.EqualTo("export"));
+	}
+
+	/// <summary>
+	/// Verifies a validator can replace the required parameter count check.
+	/// </summary>
+	/// <remarks>
+	/// With a parameter count of zero, the built-in check always passes. This
+	/// is the documented way to express a rule that a count cannot, such as
+	/// needing either a path or an option.
+	/// </remarks>
+	/// <param name="argument">The argument after the command, if any.</param>
+	/// <param name="expected">Whether the command is accepted.</param>
+	[TestCase("archive.pst", true)]
+	[TestCase("--all", true)]
+	[TestCase(null, false)]
+	public void ValidatorReplacesParameterCountCheck(
+		string argument, bool expected)
+	{
+		const string errorMessage = "Give a path, or use --all.";
+		CommandOption all = new("a", "all");
+		Command definition = new("export", [all], 0, "Export files");
+		definition.Validator = command =>
+		{
+			string error = null;
+			bool hasAll = command.DoesOptionExist("a", "all");
+
+			if (hasAll == false && command.Parameters.Count == 0)
+			{
+				error = errorMessage;
+			}
+
+			return error;
+		};
+		string[] arguments = ["export"];
+
+		if (argument != null)
+		{
+			arguments = ["export", argument];
+		}
+
+		CommandLineInstance parsed = new([definition], arguments);
+
+		Assert.That(parsed.ValidArguments, Is.EqualTo(expected));
+
+		if (expected == false)
+		{
+			Assert.That(parsed.ErrorMessage, Is.EqualTo(errorMessage));
+		}
+	}
+
+	/// <summary>
+	/// Verifies the checks run in the documented order.
+	/// </summary>
+	/// <param name="argument">The argument after the command, if any.</param>
+	/// <param name="expectedError">The error reported first.</param>
+	/// <param name="expectedCalls">The validators that ran.</param>
+	[TestCase("--unknown", "Unknown option:--unknown.", "")]
+	[TestCase(null, "Incorrect amount of parameters.", "")]
+	[TestCase("archive.pst", "Rejected by command.", "command")]
+	public void ConstructorRunsChecksInDocumentedOrder(
+		string argument, string expectedError, string expectedCalls)
+	{
+		List<string> calls = [];
+		Command definition = new("export", [], 1, "Export a file");
+		definition.Validator = _ =>
+		{
+			calls.Add("command");
+			return "Rejected by command.";
+		};
+		CommandValidator instanceValidator = _ =>
+		{
+			calls.Add("instance");
+			return "Rejected by instance.";
+		};
+		string[] arguments = ["export"];
+
+		if (argument != null)
+		{
+			arguments = ["export", argument];
+		}
+
+		CommandLineInstance parsed = new(
+			[definition], arguments, null, instanceValidator);
+
+		Assert.That(parsed.ErrorMessage, Is.EqualTo(expectedError));
+		Assert.That(string.Join(",", calls), Is.EqualTo(expectedCalls));
+	}
+
+	/// <summary>
+	/// Verifies an exception from a validator propagates from the constructor.
+	/// </summary>
+	[Test]
+	public void ConstructorPropagatesValidatorException()
+	{
+		Command definition = new("export");
+		definition.Validator = _ => throw new InvalidOperationException("Failed.");
+
+		Assert.That(
+			() => new CommandLineInstance([definition], ["export"]),
+			Throws.InvalidOperationException);
 	}
 
 	/// <summary>

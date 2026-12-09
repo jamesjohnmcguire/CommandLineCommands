@@ -29,6 +29,12 @@ public delegate Command InferCommand(string argument, IList<Command> commands);
 /// <summary>
 /// Represents a set of command line arguments.
 /// </summary>
+/// <remarks>
+/// Parsing and validation run in the constructor, so the result is available
+/// as soon as the instance exists. Set command definitions and their validators
+/// before creating it. An exception thrown by an inference or validation
+/// callback propagates from the constructor.
+/// </remarks>
 public class CommandLineInstance
 {
 	private CommandsSet commands;
