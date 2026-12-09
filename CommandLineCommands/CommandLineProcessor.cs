@@ -143,11 +143,8 @@ internal sealed class CommandLineProcessor
 	{
 		bool isOption = false;
 
-#if NET5_0_OR_GREATER
-		if (argument.StartsWith('-', StringComparison.InvariantCulture))
-#else
-		if (argument.StartsWith("-"))
-#endif
+		// Comparing the character is ordinal, and works on every target.
+		if (argument.Length > 0 && argument[0] == '-')
 		{
 			isOption = true;
 		}
@@ -194,6 +191,12 @@ internal sealed class CommandLineProcessor
 		if (errorMessage == null && instanceValidator != null)
 		{
 			errorMessage = instanceValidator(command);
+		}
+
+		// Only null accepts, so a blank result still rejects with a message.
+		if (errorMessage != null && string.IsNullOrWhiteSpace(errorMessage))
+		{
+			errorMessage = "Command validation failed.";
 		}
 
 		return errorMessage;

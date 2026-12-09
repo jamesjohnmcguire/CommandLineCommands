@@ -209,6 +209,49 @@ internal sealed class CommandLineParsingTests
 	}
 
 	/// <summary>
+	/// Verifies option detection is not misled by invisible characters.
+	/// </summary>
+	/// <remarks>
+	/// Culture-sensitive comparisons ignore these characters, which would make
+	/// the value appear to start with a dash.
+	/// </remarks>
+	/// <param name="value">The value, starting with an invisible character.
+	/// </param>
+	[TestCase("­-file.pst")]
+	[TestCase("‍-file.pst")]
+	[TestCase("﻿-file.pst")]
+	public void ConstructorTreatsInvisiblePrefixAsParameter(string value)
+	{
+		Command definition = new("export", [], 1, "Export a file");
+		string[] expectedParameters = [value];
+
+		CommandLineInstance parsed = new([definition], ["export", value]);
+
+		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(
+			parsed.Command.Parameters,
+			Is.EqualTo(expectedParameters));
+	}
+
+	/// <summary>
+	/// Verifies an empty argument is a parameter, instead of an option.
+	/// </summary>
+	[Test]
+	public void ConstructorTreatsEmptyArgumentAsParameter()
+	{
+		Command definition = new("export", [], 1, "Export a file");
+		string[] expectedParameters = [string.Empty];
+
+		CommandLineInstance parsed =
+			new([definition], ["export", string.Empty]);
+
+		Assert.That(parsed.ValidArguments, Is.True, parsed.ErrorMessage);
+		Assert.That(
+			parsed.Command.Parameters,
+			Is.EqualTo(expectedParameters));
+	}
+
+	/// <summary>
 	/// Verifies a failed command lookup leaves the active command unset.
 	/// </summary>
 	[Test]
