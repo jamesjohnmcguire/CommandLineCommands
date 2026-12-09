@@ -202,7 +202,7 @@ public class HelpManager
 		foreach (Command command in commandsList)
 		{
 			string description = command.Description;
-			string name = command.Name;
+			string name = command.Name ?? string.Empty;
 
 			commandColumnLength = Math.Max(name.Length, commandColumnLength);
 
@@ -220,7 +220,7 @@ public class HelpManager
 
 	private string GetColumnName(Command command)
 	{
-		string columnText = command.Name;
+		string columnText = command.Name ?? string.Empty;
 
 		if (descriptionColumnLength > 0 || optionsColumnLength > 0 ||
 			parametersColumnLength > 0)

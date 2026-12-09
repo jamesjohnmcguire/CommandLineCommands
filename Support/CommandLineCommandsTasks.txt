@@ -6,10 +6,6 @@ Enhance Documentation
 	Fixes that span several layers get separate commits.
 	Delete entries as they are completed.
 
-	Major Bugs
-		Help output crashes
-			Handle a null Name
-
 	Design Improvements
 		Document the validation order in the XML documentation
 		Pin ParameterCount 0 with a validator as the way to replace the count check
@@ -37,6 +33,7 @@ Enhance Documentation
 		Decide whether to tighten --t and ---timeout matching
 		Include the file name in the JsonFromFile exception
 		Handle a null entry in the command list
+		Handle an inference callback returning a command with no name
 		Handle a null entry in the arguments
 		Use the help result, not the name, to skip validators
 

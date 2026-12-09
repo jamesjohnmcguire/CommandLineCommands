@@ -193,6 +193,86 @@ internal sealed class HelpManagerMissingValuesTests
 		Assert.That(parsed.Command.DoesOptionExist("v", null), Is.True);
 	}
 
+	/// <summary>
+	/// Verifies a definition without a name is shown with a blank name.
+	/// </summary>
+	/// <remarks>
+	/// Showing the entry, rather than skipping it, keeps a broken definition
+	/// visible to whoever is reading the help.
+	/// </remarks>
+	[Test]
+	public void GetHelpShowsBlankNameForJsonWithoutCommand()
+	{
+		const string json =
+			"[{\"description\":\"Nameless\",\"options\":[{\"shortName\":\"a\"," +
+			"\"longName\":\"alpha\"}]}," +
+			"{\"command\":\"first\",\"description\":\"Named command\"}]";
+		CommandsSet commands = new(json);
+
+		string helpText = commands.GetHelp("Title");
+
+		string header = GetLine(helpText, "Command");
+		string line = GetLineContaining(helpText, "Nameless");
+		Assert.That(line, Does.StartWith(" "));
+		Assert.That(
+			line.IndexOf("Nameless", StringComparison.Ordinal),
+			Is.EqualTo(header.IndexOf("Description", StringComparison.Ordinal)));
+		Assert.That(
+			line.IndexOf("-a, --alpha", StringComparison.Ordinal),
+			Is.EqualTo(header.IndexOf("Options", StringComparison.Ordinal)));
+		Assert.That(GetLine(helpText, "first"), Is.Not.Null);
+	}
+
+	/// <summary>
+	/// Verifies help is produced when the only definition has no name.
+	/// </summary>
+	[Test]
+	public void HelpTextSucceedsForOnlyDefinitionWithoutName()
+	{
+		Command command = new("first");
+		command.Name = null;
+		HelpManager help = new("Title", [command]);
+
+		Assert.That(help.HelpText, Does.Contain("Command"));
+	}
+
+	/// <summary>
+	/// Verifies a definition without a name does not affect parsing others.
+	/// </summary>
+	/// <param name="argument">The command name.</param>
+	/// <param name="expected">Whether the command is found.</param>
+	[TestCase("first", true)]
+	[TestCase("missing", false)]
+	public void ConstructorIgnoresDefinitionWithoutName(
+		string argument, bool expected)
+	{
+		const string json =
+			"[{\"description\":\"Nameless\"},{\"command\":\"first\"}]";
+		CommandsSet commands = new(json);
+
+		CommandLineInstance parsed = new(commands, [argument]);
+
+		Assert.That(parsed.ValidArguments, Is.EqualTo(expected));
+	}
+
+	private static string GetLineContaining(string text, string value)
+	{
+		string[] lines = text.Split(
+			[Environment.NewLine], StringSplitOptions.None);
+		string found = null;
+
+		foreach (string line in lines)
+		{
+			if (line.Contains(value, StringComparison.Ordinal))
+			{
+				found = line;
+				break;
+			}
+		}
+
+		return found;
+	}
+
 	private static string GetLine(string text, string start)
 	{
 		string[] lines = text.Split(
