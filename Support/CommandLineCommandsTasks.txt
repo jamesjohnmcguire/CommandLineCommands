@@ -41,9 +41,6 @@ Enhance Documentation
 		Raise CommandsSet test coverage and replace SanityTest
 
 	Release
-		Document validators and inference in the README
-			Add a validation order section, with the ParameterCount 0 override
-			Use --timeout as the worked validator example
 		Add release notes, including the behavior changes since 1.5.23
 			Registered command names bypass inference
 			The argument triggering inference remains a parameter
