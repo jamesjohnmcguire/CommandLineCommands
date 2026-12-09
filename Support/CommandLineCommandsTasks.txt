@@ -6,15 +6,8 @@ Enhance Documentation
 	Fixes that span several layers get separate commits.
 	Delete entries as they are completed.
 
-	Infrastructure
-		Stop Debug and Release overwriting each other's project.assets.json
-			A Release build can fail, or pack a package with no dependencies
-
 	Major Bugs
-		Validators
-			Report a generic message when a validator returns an empty string
 		Help output crashes
-			Handle a null Description
 			Handle a null LongName
 			Handle a null Name
 
@@ -51,7 +44,6 @@ Enhance Documentation
 		Use the help result, not the name, to skip validators
 
 	Code Cleanup
-		Use an ordinal StartsWith in IsOption, to resolve CA1307
 		Remove the unreachable options assignment in the Command constructor
 		Annotate the HelpManager title as nullable
 		Reword the Command() obsolete message, as JSON loading depends on it
@@ -87,6 +79,8 @@ Enhance Documentation
 		Move the --timeout and --count checks into validators
 
 Deferred
+	Stop Debug and Release sharing project.assets.json
+		Running them at the same time can fail, or pack a package with no dependencies
 	Review the multi-target strategy
 		netstandard2.0 limits shared code to its APIs, unless wrapped in #if
 		Keep a modern target, if the library starts using newer .NET APIs

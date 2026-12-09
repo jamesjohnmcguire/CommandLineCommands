@@ -158,7 +158,8 @@ public class HelpManager
 				(optionsColumnLength > 0 || parametersColumnLength > 0))
 			{
 				columnText = PadColumn(
-					command.Description, descriptionColumnLength);
+					command.Description ?? string.Empty,
+					descriptionColumnLength);
 			}
 		}
 
