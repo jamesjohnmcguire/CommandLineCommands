@@ -40,7 +40,6 @@ public class CommandLineInstance
 	private CommandsSet commands;
 	private InferCommand inferCommand;
 	private CommandLineResult processingResult;
-	private bool useLog;
 
 	/// <summary>
 	/// Initializes a new instance of the
@@ -181,15 +180,17 @@ public class CommandLineInstance
 	public string UsageStatement { get; set; }
 
 	/// <summary>
-	/// Gets or sets a value indicating whether indicates whether to use
-	/// logging functionality.
+	/// Gets or sets a value indicating whether help is written to the log.
 	/// </summary>
-	/// <value>A value indicating whether to use logging functionality.
-	/// </value>
+	/// <value>True to write help to the log, otherwise false.</value>
+	/// <remarks>
+	/// This is the setting of the instance's <see cref="CommandsSet"/>, so
+	/// it also applies to other instances sharing that set.
+	/// </remarks>
 	public bool UseLog
 	{
-		get { return useLog; }
-		set { useLog = value; }
+		get { return commands.UseLog; }
+		set { commands.UseLog = value; }
 	}
 
 	/// <summary>

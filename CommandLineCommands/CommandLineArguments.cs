@@ -18,8 +18,6 @@ public class CommandLineArguments
 {
 	private readonly CommandLineInstance commandLineInstance;
 
-	private bool useLog;
-
 	/// <summary>
 	/// Initializes a new instance of the
 	/// <see cref="CommandLineArguments"/> class.
@@ -101,15 +99,13 @@ public class CommandLineArguments
 	public string UsageStatement { get; set; }
 
 	/// <summary>
-	/// Gets or sets a value indicating whether indicates whether to use
-	/// logging functionality.
+	/// Gets or sets a value indicating whether help is written to the log.
 	/// </summary>
-	/// <value>A value indicating whether to use logging functionality.
-	/// </value>
+	/// <value>True to write help to the log, otherwise false.</value>
 	public bool UseLog
 	{
-		get { return useLog; }
-		set { useLog = value; }
+		get { return commandLineInstance.UseLog; }
+		set { commandLineInstance.UseLog = value; }
 	}
 
 	/// <summary>

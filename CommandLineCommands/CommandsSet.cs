@@ -17,9 +17,6 @@ using Newtonsoft.Json;
 /// </summary>
 public class CommandsSet
 {
-	private static readonly ILog Log = LogManager.GetLogger(
-		System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-
 	private IList<Command> commands = [];
 	private bool useLog;
 
@@ -68,11 +65,13 @@ public class CommandsSet
 	public string UsageStatement { get; set; }
 
 	/// <summary>
-	/// Gets or sets a value indicating whether indicates whether to use
-	/// logging functionality.
+	/// Gets or sets a value indicating whether help is written to the log.
 	/// </summary>
-	/// <value>A value indicating whether to use logging functionality.
-	/// </value>
+	/// <value>True to write help to the log, otherwise false.</value>
+	/// <remarks>
+	/// Help is written to the console instead if the log would discard it,
+	/// such as when logging is not configured.
+	/// </remarks>
 	public bool UseLog
 	{
 		get { return useLog; }
@@ -135,9 +134,12 @@ public class CommandsSet
 
 	private void Output(string message)
 	{
-		if (useLog == true)
+		// Resolved here, so logging configured after first use still applies.
+		ILog log = LogManager.GetLogger<CommandsSet>();
+
+		if (useLog == true && log.IsInfoEnabled == true)
 		{
-			Log.Info(message);
+			log.Info(message);
 		}
 		else
 		{
