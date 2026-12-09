@@ -74,6 +74,85 @@ internal sealed class CommandValidationTests
 	}
 
 	/// <summary>
+	/// Verifies a blank result rejects the command, with a usable message.
+	/// </summary>
+	/// <remarks>
+	/// Only null accepts a command, so a validator returning a blank message
+	/// by mistake cannot let an invalid command through.
+	/// </remarks>
+	/// <param name="blank">The blank validator result.</param>
+	[TestCase("")]
+	[TestCase(" ")]
+	[TestCase("\t")]
+	public void ConstructorReportsBlankValidationError(string blank)
+	{
+		Command definition = new("export");
+		definition.Validator = _ => blank;
+
+		CommandLineInstance parsed = new([definition], ["export"]);
+
+		Assert.That(parsed.ValidArguments, Is.False);
+		Assert.That(
+			parsed.ErrorMessage,
+			Is.EqualTo("Command validation failed."));
+		Assert.That(parsed.Command.Name, Is.EqualTo("export"));
+	}
+
+	/// <summary>
+	/// Verifies a blank instance validator result is also given a message.
+	/// </summary>
+	[Test]
+	public void ConstructorReportsBlankInstanceValidationError()
+	{
+		Command definition = new("export");
+
+		CommandLineInstance parsed = new(
+			[definition], ["export"], null, _ => string.Empty);
+
+		Assert.That(parsed.ValidArguments, Is.False);
+		Assert.That(
+			parsed.ErrorMessage,
+			Is.EqualTo("Command validation failed."));
+	}
+
+	/// <summary>
+	/// Verifies a blank command result stops the instance validator running.
+	/// </summary>
+	[Test]
+	public void ConstructorSkipsInstanceValidatorAfterBlankResult()
+	{
+		Command definition = new("export");
+		definition.Validator = _ => string.Empty;
+		int instanceCalls = 0;
+		CommandValidator instanceValidator = _ =>
+		{
+			instanceCalls++;
+			return null;
+		};
+
+		CommandLineInstance parsed = new(
+			[definition], ["export"], null, instanceValidator);
+
+		Assert.That(parsed.ValidArguments, Is.False);
+		Assert.That(instanceCalls, Is.Zero);
+	}
+
+	/// <summary>
+	/// Verifies a validator's own message is reported exactly as returned.
+	/// </summary>
+	[Test]
+	public void ConstructorKeepsValidationMessageUnchanged()
+	{
+		const string errorMessage = "  Timeout must be an integer.  ";
+		Command definition = new("export");
+		definition.Validator = _ => errorMessage;
+
+		CommandLineInstance parsed = new([definition], ["export"]);
+
+		Assert.That(parsed.ErrorMessage, Is.EqualTo(errorMessage));
+	}
+
+	/// <summary>
 	/// Verifies help and built-in failures bypass custom validation.
 	/// </summary>
 	/// <param name="argument">The first command-line token.</param>

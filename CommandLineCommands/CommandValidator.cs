@@ -12,5 +12,6 @@ namespace DigitalZenWorks.CommandLine.Commands;
 /// Validates the parsed arguments for a command.
 /// </summary>
 /// <param name="command">The command with its parsed options and values.</param>
-/// <returns>Null to accept the command, or an error message to reject it.</returns>
+/// <returns>Null to accept the command, or an error message to reject it. A
+/// blank message also rejects it, and is reported as a generic message.</returns>
 public delegate string? CommandValidator(Command command);
