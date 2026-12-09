@@ -7,7 +7,6 @@ Enhance Documentation
 	Delete entries as they are completed.
 
 	Design Improvements
-		Test a real validator, modelled on the Email.ToolKit --timeout rules
 		Make CommandLineInstance.UseLog and CommandLineArguments.UseLog work
 			Release note: help is lost if there is no logging adapter
 		Show UsageStatement in the help output
