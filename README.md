@@ -6,13 +6,18 @@
 [![License: MIT][license-badge]][license]
 [![GitHub issues][issues-badge]][issues]
 
-A lightweight C# library for named commands, short and long options,
-option values, positional arguments, JSON command definitions, and help
-output. The application retains control of command execution.
+This is a lightweight C# library for processing command line options, including named commands, short and long options, option values, positional arguments, JSON command definitions, and help
+output.
 
-Parsing is the whole job. You get a `Command` back and decide what to do with it: the library does not run handlers, print anything unless you call `ShowHelp`, or exit the process.
+This is intended to take care of the common work in command line processing. Upon a successful instantiation of CommandLineInstance, that includes validation, you get a `Command` object back that includes the name of the command, along with its instantiated options and parameters. You can continue with your program accordingly.
 
 ## Installation
+
+Clone from git:
+
+```shell
+git clone https://github.com/jamesjohnmcguire/CommandLineCommands.git
+```
 
 Add the package to your application:
 
@@ -95,7 +100,7 @@ arguments. Setting `requiresParameter` to `true` on a `CommandOption` makes
 it consume the following argument as its value. Supply values separately,
 as in `--encoding utf-8`.
 
-A value cannot start with a dash, so `--encoding --dryrun` is two options, and fails because `--encoding` has no value. If an option is given more than once, `GetOption` returns the last occurrence.
+If an option is given more than once, `GetOption` returns the last occurrence.
 
 ## JSON command definitions
 
@@ -143,9 +148,9 @@ Check `ValidArguments` before accessing the selected command, its options,
 or its positional arguments. See the XML documentation in the
 [library source][source] for individual API contracts.
 
-## Validating values
+## Validating values with your custom validator delegates
 
-The library checks that commands and options exist, and that required values are present. To check what the values mean, add a validator. It returns `null` to accept the command, or an error message to reject it:
+The library checks that commands and options exist, and that required values are present. To check what the values mean, add a validator delegate. It returns `null` to accept the command, or an error message to reject it:
 
 ```csharp
 using System;
@@ -201,7 +206,9 @@ static string? ValidateTimeout(Command command)
 }
 ```
 
-This example passes the validator to `CommandLineInstance`, so it applies to every command. To apply one to a single command, set `export.Validator` before parsing. If a validator returns a blank message, the command is still rejected, with a generic message.
+This example passes the validator to `CommandLineInstance`, so it applies to every command.
+
+To apply validation to a single command, set the `<command>.Validator` delegate before parsing. A validator should return null on success or an error message upon failure. If a validator returns a blank message, the command is still rejected, with a generic message."
 
 ### Validation order
 
@@ -316,27 +323,6 @@ So `dotnet run -- input.txt` selects `convert`, and `input.txt` remains its firs
 | A new command with a registered name | Becomes the active command, and receives the parsed values |
 
 In the last case, return a new instance for each parse, as a reused instance accumulates values. Its `ParameterCount` applies along with the definition's, and any values it already holds count toward them.
-
-## Target frameworks
-
-The current Release configuration targets .NET Standard 2.0, .NET Framework
-4.7.2, and .NET 5, 6, 7, 8, 9, 10, and 11. Debug builds target .NET 11 only.
-See the [package page][nuget] for a published version's frameworks and
-its dependencies.
-
-## Build and test
-
-Install the .NET 11 SDK, then clone and build the repository:
-
-```shell
-git clone https://github.com/jamesjohnmcguire/CommandLineCommands.git
-cd CommandLineCommands
-dotnet build CommandLineCommands.slnx --configuration Debug
-dotnet test CommandLineCommands.slnx --configuration Debug
-```
-
-See the [development notes][development-notes] for Release builds,
-versioning, trusted publishing, and the `build.cmd` and `build.sh` helpers.
 
 ## Contributing
 
