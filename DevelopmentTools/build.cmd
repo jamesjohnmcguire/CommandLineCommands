@@ -1,4 +1,4 @@
-@ECHO OFF
+::@ECHO OFF
 SETLOCAL
 SET "commandsBuildExitCode=0"
 
@@ -13,6 +13,7 @@ GOTO end
 
 :: publish dispatches trusted publishing from committed main.
 :publish
+CD CommandLineCommands
 WHERE gh >NUL 2>&1
 SET "commandsBuildExitCode=%ERRORLEVEL%"
 IF NOT "%commandsBuildExitCode%"=="0" SET "message=GitHub CLI is required. Install gh and run gh auth login."
