@@ -76,8 +76,7 @@ git push origin 1.5.23
 
 ## Publishing from the command script
 
-Install GitHub CLI and sign in once with `gh auth login`. To request a
-publication from the current remote `main`:
+To request a publication from the current remote `main`:
 
 ```shell
 .\DevelopmentTools\build.cmd publish
