@@ -2,16 +2,16 @@
 SETLOCAL
 SET "commandsBuildExitCode=0"
 
-:: publish dispatches trusted publishing from committed main.
-PUSHD "%~dp0..\CommandLineCommands"
+PUSHD "%~dp0.."
 IF ERRORLEVEL 1 EXIT /B 1
 
 IF /I "%~1"=="publish" GOTO publish
 
-dotnet build --configuration Debug -p:PlatformTarget=AnyCPU -p:Prefer32Bit=false
+dotnet build -p:Platform="Any CPU";Prefer32Bit=false -restore -target:Rebuild CommandLineCommands.slnx
 SET "commandsBuildExitCode=%ERRORLEVEL%"
 GOTO end
 
+:: publish dispatches trusted publishing from committed main.
 :publish
 WHERE gh >NUL 2>&1
 SET "commandsBuildExitCode=%ERRORLEVEL%"

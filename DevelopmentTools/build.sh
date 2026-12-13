@@ -53,5 +53,5 @@ if [[ "${1:-}" == "publish" ]]; then
 fi
 shopt -u nocasematch
 
-dotnet build --configuration Debug -p:PlatformTarget=AnyCPU -p:Prefer32Bit=false || commandsBuildExitCode=$?
+dotnet build -p:Platform="Any CPU";Prefer32Bit=false -restore -target:Rebuild CommandLineCommands.slnx || commandsBuildExitCode=$?
 end
